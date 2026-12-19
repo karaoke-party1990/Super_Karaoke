@@ -213,6 +213,13 @@ tr.faixa:focus-visible{outline:none}
 .proxima{margin-top:16px;padding-top:14px;border-top:2px solid var(--line)}
 .proxima-titulo{font-weight:900;font-size:1.2rem;margin:4px 0 0;overflow-wrap:anywhere}
 .proxima-aviso{margin:4px 0 12px;color:var(--muted);font-weight:700}
+.proxima-avs{display:flex;justify-content:center;gap:12px;margin:10px 0 6px}
+.proxima-avs:empty{display:none}
+.proxima-avs .av{width:clamp(80px,14vh,120px);height:clamp(80px,14vh,120px);box-shadow:0 0 0 5px var(--yellow)}
+#proxima .proxima-titulo{font-size:1.35rem}
+#proxima .proxima-aviso{font-size:1.15rem;color:var(--orange-deep)}
+#proxima.so{margin-top:0;padding-top:0;border-top:0}
+#busca-fila.pendente{border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,122,26,.45);background:#fff7e6}
 /* Tela inicial unica, sem rolagem no computador */
 .qr-svg svg{display:block;width:100%;height:auto;border-radius:8px}
 /* QR fixo durante o video, para consulta enquanto outra pessoa canta */
@@ -558,7 +565,9 @@ td.data{white-space:nowrap}
       <div id="score-tab"></div>
     </div>
     <div id="proxima" class="proxima" hidden>
-      <p class="rotulo">Próxima da fila</p>
+      <p id="proxima-rotulo" class="rotulo">Próximo a cantar</p>
+      <div id="proxima-avs" class="proxima-avs"></div>
+      <p id="proxima-quem" class="quem" hidden></p>
       <p id="proxima-titulo" class="proxima-titulo"></p>
       <p id="proxima-aviso" class="proxima-aviso"></p>
       <div class="acoes"><button class="btn" id="proxima-agora" type="button">Tocar agora</button></div>
@@ -1339,6 +1348,8 @@ function mostraScore(quem){
   el('bloco-nota').hidden = true;
   el('bloco-score').hidden = false;
   tabelaRanking(el('score-tab'), quem);
+  const eu = el('score-tab').querySelector('tr.eu');
+  if (eu){ const w = eu.closest('.table-wrap'); w.scrollTop = Math.max(0, eu.offsetTop - w.clientHeight / 2); }
   TIMER_NUM = setTimeout(() => { TIMER_NUM = null; agendaFila(true); }, SEGUNDOS_SCORE * 1000);
 }
 
@@ -1346,6 +1357,13 @@ function mostraScore(quem){
 function agendaFila(semEspera){
   const box = el('proxima');
   clearTimeout(TIMER_FILA); TIMER_FILA = null;
+  // musica digitada no campo da fila sem responder "quem canta": entra na fila assim mesmo
+  if (PENDENTE){
+    const r = leCantores(el('busca-fila').value);
+    const p = PENDENTE;
+    cancelaPendente();
+    addFila(p.arquivo, p.titulo, r.ids || []);
+  }
   box.hidden = false;
   if (FILA.length === 0){
     box.hidden = true;
@@ -1355,7 +1373,20 @@ function agendaFila(semEspera){
     return;
   }
   el('proxima-agora').hidden = false;
-  el('proxima-titulo').textContent = tituloFila(FILA[0]);
+  // depois do score, a tela fica so com o proximo cantor e a musica
+  const soProxima = !el('bloco-score').hidden || el('bloco-nota').hidden;
+  el('bloco-score').hidden = true;
+  if (soProxima){ el('bloco-nota').hidden = true; el('acoes-final').hidden = true; }
+  box.classList.toggle('so', soProxima);
+  const prox = FILA[0];
+  const quem = (prox.cantores || []).filter(id => cantorPorId(id));
+  const avs = el('proxima-avs');
+  avs.textContent = '';
+  quem.forEach(id => avs.appendChild(miniAv(cantorPorId(id).av)));
+  el('proxima-quem').hidden = quem.length === 0;
+  el('proxima-quem').textContent = nomesDe(quem);
+  el('proxima-rotulo').textContent = quem.length ? 'Próximo a cantar' : 'Próxima da fila';
+  el('proxima-titulo').textContent = prox.titulo;
   let falta = CONTAGEM;
   const mostra = () => { el('proxima-aviso').textContent = 'Começa em ' + falta + (falta === 1 ? ' segundo' : ' segundos'); };
   mostra();
@@ -1402,12 +1433,15 @@ function iniciaFila(arquivo, titulo){
   const campo = el('busca-fila');
   campo.value = '';
   campo.placeholder = 'Quem canta? Nº e Enter (ex: 1 ou 1 2)';
+  campo.classList.add('pendente');
   mostraCantoresFila();
+  toast('Quem canta ' + titulo + '? Digite o nº e aperte Enter.', 5000);
   campo.focus();
 }
 function cancelaPendente(){
   PENDENTE = null;
   const campo = el('busca-fila');
+  campo.classList.remove('pendente');
   campo.placeholder = PH_FILA;
   campo.value = '';
   el('fila-resultados').textContent = '';
@@ -1444,7 +1478,7 @@ function mostraCantoresFila(){
 }
 function removeFila(i){
   FILA.splice(i, 1);
-  if (FILA.length === 0){ clearTimeout(TIMER_FILA); TIMER_FILA = null; el('proxima').hidden = true; }
+  if (FILA.length === 0){ clearTimeout(TIMER_FILA); TIMER_FILA = null; el('proxima').hidden = true; el('acoes-final').hidden = false; }
   renderFila();
 }
 
@@ -1563,7 +1597,7 @@ el('busca-fila').addEventListener('keydown', e => {
   }
   campo.focus();
 });
-el('fila-limpar').addEventListener('click', () => { FILA = []; limpaTimers(); el('proxima').hidden = true; renderFila(); });
+el('fila-limpar').addEventListener('click', () => { FILA = []; limpaTimers(); el('proxima').hidden = true; el('acoes-final').hidden = false; renderFila(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el('player').hidden) fechar(); });
 
 /* Início */
