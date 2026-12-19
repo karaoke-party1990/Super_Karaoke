@@ -258,7 +258,7 @@ tr.faixa:focus-visible{outline:none}
 .rank-home-tab .av{width:40px;height:40px}
 .rank-home-tab .empate{flex:none}
 .rank-vazio{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;color:var(--muted);font-weight:700}
-.rank-vazio .avs-mini{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.rank-vazio .avs-mini{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:480px}
 .rank-vazio .avs-mini .av{width:54px;height:54px}
 .home-dir{display:flex;flex-direction:column;gap:14px;min-width:0}
 .home .pen{display:block;margin:0;max-width:none;padding:16px;flex:none}
@@ -319,8 +319,8 @@ tr.faixa:focus-visible{outline:none}
 .resultados-fila li.cab{background:rgba(255,210,63,.9);color:var(--ink);font-weight:900}
 .cad{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .cad .search{margin:0;flex:1 1 240px;max-width:420px}
-.avs{display:grid;grid-template-columns:repeat(9,minmax(0,96px));gap:8px;flex-basis:100%}
-@media (max-width:1000px){.avs{grid-template-columns:repeat(6,minmax(0,96px))}}
+.avs{display:grid;grid-template-columns:repeat(12,minmax(0,96px));gap:8px;flex-basis:100%}
+@media (max-width:1240px){.avs{grid-template-columns:repeat(6,minmax(0,96px))}}
 @media (max-width:560px){.avs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .avs button{display:flex;flex-direction:column;align-items:center;gap:4px;background:#f1f5ff;border:3px solid transparent;border-radius:14px;padding:6px 8px;cursor:pointer;font:inherit;font-size:.8rem;font-weight:900;color:var(--ink)}
 .avs button[aria-checked="true"]{border-color:var(--orange);background:var(--yellow)}
@@ -704,7 +704,7 @@ const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(
 function carregaCantores(){
   try{
     const c = JSON.parse(localStorage.getItem('karaoke_cantores') || '[]');
-    if (Array.isArray(c)) CANTORES = c.filter(x => x && x.nome).map(x => ({ id: String(x.id || novoId()), nome: String(x.nome), av: (Number.isInteger(x.av) && x.av >= 0 && x.av < 18) ? x.av : (x.sexo === 'f' ? 3 : 0), soma: Number(x.soma) || 0, qtd: Number(x.qtd) || 0 }));
+    if (Array.isArray(c)) CANTORES = c.filter(x => x && x.nome).map(x => ({ id: String(x.id || novoId()), nome: String(x.nome), av: (Number.isInteger(x.av) && x.av >= 0 && x.av < 24) ? x.av : (x.sexo === 'f' ? 3 : 0), soma: Number(x.soma) || 0, qtd: Number(x.qtd) || 0 }));
   }catch(e){}
 }
 function salvaCantores(){ try{ localStorage.setItem('karaoke_cantores', JSON.stringify(CANTORES)); }catch(e){} }
@@ -805,7 +805,7 @@ function desenhaRankHome(){
     box.textContent = '';
     const v = document.createElement('div'); v.className = 'rank-vazio';
     const avs = document.createElement('div'); avs.className = 'avs-mini';
-    ORDEM_AV.slice(0, 18).forEach(i => avs.appendChild(miniAv(i)));
+    ORDEM_AV.forEach(i => avs.appendChild(miniAv(i)));
     const p = document.createElement('p'); p.textContent = 'Cadastre quem vai cantar, escolha o avatar e dispute o score da festa.';
     const a = document.createElement('a'); a.className = 'btn'; a.href = '#cantores'; a.textContent = 'Cadastrar cantores';
     v.append(avs, p, a); box.appendChild(v);
@@ -852,7 +852,7 @@ function desenhaCantores(){
   el('cantores-vazio').hidden = CANTORES.length > 0;
 }
 let AV_ESCOLHIDO = 0;
-const ORDEM_AV = [0, 1, 2, 6, 7, 8, 12, 13, 14, 3, 4, 5, 9, 10, 11, 15, 16, 17];   // homens em cima, mulheres embaixo
+const ORDEM_AV = [0, 1, 2, 6, 7, 8, 12, 13, 14, 18, 19, 20, 3, 4, 5, 9, 10, 11, 15, 16, 17, 21, 22, 23];   // homens em cima, mulheres embaixo
 function desenhaAvs(){
   const box = el('avs');
   box.textContent = '';
@@ -917,7 +917,7 @@ function botaoFinalizar(btn){
 el('finalizar-home').addEventListener('click', e => botaoFinalizar(e.currentTarget));
 el('finalizar-cad').addEventListener('click', e => botaoFinalizar(e.currentTarget));
 
-/* 18 avatares: homens 0-2, 6-8, 12-14; mulheres 3-5, 9-11, 15-17. Desenho proprio em SVG. */
+/* 24 avatares: homens 0-2, 6-8, 12-14, 18-20; mulheres 3-5, 9-11, 15-17, 21-23. Desenho proprio em SVG. */
 const AVATARES = [
   { sexo:'m', nome:'Sertanejo', pele:'#f5c7a1', sombra:'#e3a57f', cabelo:'#5a3a1e', luz:'#7a5230', roupa:'xadrez', escura:'#8e1b1b', estilo:'topete', chapeu:true },
   { sexo:'m', nome:'Rapper',    pele:'#8d5524', sombra:'#6e3f19', cabelo:'#141010', luz:'#3a2a22', roupa:'#2b2f3a', escura:'#15171d', estilo:'crespo', barba:true, bone:true, corrente:true, capuz:true },
@@ -936,7 +936,13 @@ const AVATARES = [
   { sexo:'m', nome:'Coroa MPB', pele:'#e8b48c', sombra:'#cf956c', cabelo:'#cfd3da', luz:'#ffffff', roupa:'#c0703a', escura:'#8a4a22', estilo:'careca', barba:true, boina:true, oculosRedondos:true },
   { sexo:'f', nome:'Pop',       pele:'#f8d2b4', sombra:'#e8ad86', cabelo:'#ff6fb5', luz:'#ffc1e0', roupa:'#7b5cff', escura:'#5236d6', estilo:'coques', estrelaRosto:true, brilho:true },
   { sexo:'f', nome:'Sambista',  pele:'#8d5524', sombra:'#6e3f19', cabelo:'#1a0f0a', luz:'#3d2a20', roupa:'#ffd23f', escura:'#e0a100', estilo:'cacheado', cocar:true, argola:true, brilho:true },
-  { sexo:'f', nome:'Diva MPB',  pele:'#d9a27a', sombra:'#bf8660', cabelo:'#e6e6ea', luz:'#ffffff', roupa:'#b5179e', escura:'#7d0f6d', estilo:'coque', perolas:true, oculosRedondos:true }
+  { sexo:'f', nome:'Diva MPB',  pele:'#d9a27a', sombra:'#bf8660', cabelo:'#e6e6ea', luz:'#ffffff', roupa:'#b5179e', escura:'#7d0f6d', estilo:'coque', perolas:true, oculosRedondos:true },
+  { sexo:'m', nome:'Roqueiro 70', pele:'#efbf98', sombra:'#d69f78', cabelo:'#1c1410', luz:'#4a3a32', roupa:'#1b1b22', escura:'#1b1b22', estilo:'desgrenhado', barba:true, aviador:true, jeans:true, estampa:true, pulseira:true, instrumento:'guitarra' },
+  { sexo:'m', nome:'Craque',    pele:'#5e3519', sombra:'#462612', cabelo:'#141010', luz:'#3a2a22', roupa:'#ffd23f', escura:'#ffd23f', estilo:'raspado', camisa:'10', numCor:'#1fa35b', instrumento:'bola' },
+  { sexo:'m', nome:'Peão',      pele:'#f2c6a0', sombra:'#dca57e', cabelo:'#8a5a2a', luz:'#b07a40', roupa:'#4a78c2', escura:'#2f5694', estilo:'mullet', chapeu:true, chapeuCor:'#1b1b22', chapeuAba:'#2b2b33', franjas:true, instrumento:'viola' },
+  { sexo:'f', nome:'Cacheada',  pele:'#c68a5e', sombra:'#a56d45', cabelo:'#6b3418', luz:'#a8582c', roupa:'#ff7a1a', escura:'#d9500b', estilo:'cachao', lenco:true, argola:true, instrumento:'maracas' },
+  { sexo:'f', nome:'Cantora MPB', pele:'#f3caa8', sombra:'#dfa883', cabelo:'#151010', luz:'#3a3030', roupa:'florida', escura:'#0b6f78', estilo:'longo', argola:true, instrumento:'violao' },
+  { sexo:'f', nome:'Diva do samba', pele:'#6b4025', sombra:'#523019', cabelo:'#141010', luz:'#3a2a22', roupa:'#e03a3a', escura:'#9c1f1f', estilo:'crespo', florCabelo:true, argolaGrande:true, brilho:true, instrumento:'pandeiro' }
 ];
 function avatarSvg(idx, coroa){
   const a = AVATARES[idx] || AVATARES[0];
@@ -946,6 +952,7 @@ function avatarSvg(idx, coroa){
   let s = '<svg viewBox="0 0 200 200" aria-hidden="true"><defs>' +
     '<radialGradient id="' + u + 'b" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#ffb347"/><stop offset=".6" stop-color="#ff7a1a"/><stop offset="1" stop-color="#d9500b"/></radialGradient>' +
     '<linearGradient id="' + u + 'o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a0"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#e0a100"/></linearGradient>' +
+    '<linearGradient id="' + u + 'mo" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3ddc84"/><stop offset=".55" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff3fa4"/></linearGradient>' +
     '<linearGradient id="' + u + 'm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5b6170"/><stop offset=".45" stop-color="#eef1f7"/><stop offset="1" stop-color="#5b6170"/></linearGradient>' +
     '<pattern id="' + u + 'x" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#c62828"/><rect width="16" height="5" y="5" fill="#fff" opacity=".55"/><rect width="5" height="16" x="5" fill="#fff" opacity=".55"/><rect width="16" height="2" y="12" fill="#5a0f0f" opacity=".6"/></pattern>' +
     '<pattern id="' + u + 'f" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#13a7b5"/><g fill="#ffd23f"><circle cx="7" cy="7" r="2.5"/><circle cx="7" cy="2.5" r="2.2"/><circle cx="7" cy="11.5" r="2.2"/><circle cx="2.5" cy="7" r="2.2"/><circle cx="11.5" cy="7" r="2.2"/></g><circle cx="7" cy="7" r="1.8" fill="#ff7a1a"/><g fill="#ff8fab"><circle cx="21" cy="21" r="2.5"/><circle cx="21" cy="16.5" r="2.2"/><circle cx="21" cy="25.5" r="2.2"/><circle cx="16.5" cy="21" r="2.2"/><circle cx="25.5" cy="21" r="2.2"/></g><circle cx="21" cy="21" r="1.8" fill="#fff"/><path d="M18 6 q4 2 6 -2 M4 20 q3 3 6 0" stroke="#0b6f78" stroke-width="2" fill="none"/></pattern>' +
@@ -959,6 +966,10 @@ function avatarSvg(idx, coroa){
   if (a.estilo === 'longo') s += '<path d="M56 92 C46 40 80 30 102 30 C128 30 156 44 146 96 C152 130 160 152 150 178 L52 178 C40 152 50 126 56 92Z" fill="' + C + '"/><path d="M62 120 C56 142 62 160 56 174 M140 120 C146 142 140 160 146 174" stroke="' + L + '" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>';
   if (a.estilo === 'afro') s += '<circle cx="100" cy="74" r="58" fill="' + C + '"/><circle cx="58" cy="96" r="24" fill="' + C + '"/><circle cx="142" cy="96" r="24" fill="' + C + '"/>';
   if (a.estilo === 'franja') s += '<path d="M56 92 C46 40 80 30 102 30 C128 30 156 44 146 96 C150 126 156 148 148 170 L54 170 C44 148 50 124 56 92Z" fill="' + C + '"/><path d="M64 130 C60 146 64 158 60 166 M138 130 C142 146 138 158 142 166" stroke="' + L + '" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>';
+  if (a.estilo === 'desgrenhado') s += '<path d="M54 96 C40 50 76 26 102 28 C132 28 162 50 146 98 C154 116 150 138 158 152 C140 148 128 154 118 150 L82 150 C72 154 58 148 42 152 C50 138 46 116 54 96Z" fill="' + C + '"/><path d="M52 120 l-8 10 M148 120 l8 10 M56 140 l-8 6 M144 140 l8 6" stroke="' + C + '" stroke-width="6" stroke-linecap="round"/>';
+  if (a.estilo === 'cachao') s += '<g fill="' + C + '">' + [[58,70,24],[48,100,24],[50,130,22],[60,156,20],[142,70,24],[152,100,24],[150,130,22],[140,156,20],[76,40,24],[100,30,26],[124,40,24],[40,80,16],[160,80,16]].map(c => '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '"/>').join('') + '</g><g fill="none" stroke="' + L + '" stroke-width="3" stroke-linecap="round" opacity=".7">' + [[56,96],[148,96],[62,138],[142,138],[98,30]].map(c => '<path d="M' + (c[0]-6) + ' ' + c[1] + ' q6 -8 12 0"/>').join('') + '</g>';
+  if (a.estilo === 'medio') s += '<path d="M58 90 C50 46 80 34 100 34 C122 34 150 46 142 90 C144 112 146 128 140 140 L60 140 C54 128 56 112 58 90Z" fill="' + C + '"/>';
+  if (a.estilo === 'mullet') s += '<path d="M64 100 C60 118 62 138 70 152 L130 152 C138 138 140 118 136 100Z" fill="' + C + '"/>';
   if (a.estilo === 'dreads') s += '<g fill="' + C + '">' + [52,62,72,128,138,148].map((x, k) => '<rect x="' + (x - 6) + '" y="66" width="12" height="' + (84 + (k % 3) * 8) + '" rx="6"/>').join('') + '</g><g fill="#ffd23f">' + [[52,130],[72,140],[138,128],[148,146]].map(q => '<rect x="' + (q[0] - 7) + '" y="' + q[1] + '" width="14" height="5" rx="2"/>').join('') + '</g>';
   if (a.estilo === 'coques') s += '<circle cx="66" cy="44" r="19" fill="' + C + '"/><circle cx="134" cy="44" r="19" fill="' + C + '"/><path d="M58 40 q8 -10 16 -2 M126 38 q8 -8 16 2" stroke="' + L + '" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M58 96 C54 70 62 56 70 52 L130 52 C138 56 146 70 142 96 C144 112 146 124 140 132 L60 132 C54 124 56 112 58 96Z" fill="' + C + '"/>';
   if (a.estilo === 'cacheado') s += '<g fill="' + C + '">' + [[62,70,20],[56,96,20],[58,122,19],[66,146,17],[138,70,20],[144,96,20],[142,122,19],[134,146,17],[80,48,20],[100,40,22],[120,48,20]].map(c => '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '"/>').join('') + '</g>';
@@ -970,14 +981,25 @@ function avatarSvg(idx, coroa){
   const roupa = a.roupa === 'xadrez' ? 'url(#' + u + 'x)' : a.roupa === 'florida' ? 'url(#' + u + 'f)' : a.roupa;
   if (a.capuz) s += '<path d="M60 160 C56 132 76 124 100 124 C124 124 144 132 140 160Z" fill="' + a.roupa + '"/>';
   s += '<path d="M28 200 C30 166 56 150 100 150 C144 150 170 166 172 200Z" fill="' + roupa + '"/>';
+  if (a.colete) s += '<path d="M28 200 C30 166 56 150 82 150 L92 200Z M172 200 C170 166 144 150 118 150 L108 200Z" fill="' + a.escura + '"/>' + [40,50,60,70,130,140,150,160].map(x => '<path d="M' + x + ' 186 l-2 14" stroke="#7a4a1a" stroke-width="2.5" stroke-linecap="round"/>').join('');
+  if (a.camisa) s += '<path d="M84 150 C88 160 112 160 116 150" fill="none" stroke="' + (a.numCor || '#fff') + '" stroke-width="6"/><path d="M60 162 L60 200 M140 162 L140 200" stroke="' + (a.numCor || '#fff') + '" stroke-width="5" opacity=".9"/>';
+  if (a.franjas) s += '<path d="M84 150 L100 176 L116 150Z" fill="#fff"/>' + [44,52,60,68,132,140,148,156].map(x => '<path d="M' + x + ' 170 l-3 16" stroke="#e0b070" stroke-width="2.5" stroke-linecap="round"/>').join('') + '<rect x="86" y="190" width="28" height="10" rx="3" fill="url(#' + u + 'o)" stroke="#b07a00" stroke-width="2"/>';
   if (a.regata) s += '<path d="M28 200 C30 166 56 150 70 150 L78 150 C76 172 124 172 122 150 L130 150 C144 150 170 166 172 200Z" fill="' + S + '"/><path d="M52 200 C52 184 60 166 78 152 C84 170 116 170 122 152 C140 166 148 184 148 200Z" fill="#fff"/>';
   else if (a.golaAlta) s += '<path d="M70 150 C68 130 80 124 86 128 L86 150 M130 150 C132 130 120 124 114 128 L114 150" fill="#fff" stroke="#c9ced9" stroke-width="2"/><path d="M84 150 L100 186 L116 150" fill="' + P + '"/><path d="M84 150 L100 186 L116 150" fill="none" stroke="#ffd23f" stroke-width="3"/>' + [[66,170],[134,170],[60,186],[140,186],[74,192],[126,192]].map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.4" fill="#ffd23f"/>').join('');
+  else if (a.jeans) s += '<path d="M28 200 C30 166 56 150 80 150 L94 200Z M172 200 C170 166 144 150 120 150 L106 200Z" fill="#4a78c2"/><path d="M80 150 L70 166 L84 176 L90 158Z M120 150 L130 166 L116 176 L110 158Z" fill="#3a63a8" stroke="#2f5694" stroke-width="1.5"/><path d="M93 196 L80 152 M107 196 L120 152 M44 176 L66 172 M156 176 L134 172" stroke="#ffd23f" stroke-width="1.6" stroke-dasharray="3 3" fill="none" opacity=".9"/><rect x="52" y="178" width="14" height="10" rx="2" fill="#3a63a8" stroke="#ffd23f" stroke-width="1.2" stroke-dasharray="2 2"/>';
   else if (a.couro) s += '<path d="M28 200 C30 166 56 150 82 150 L96 200Z M172 200 C170 166 144 150 118 150 L104 200Z" fill="#141414"/><path d="M82 150 L96 200 M118 150 L104 200" stroke="#3a3a3a" stroke-width="3"/>' + [[70,166],[64,180],[130,166],[136,180]].map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.6" fill="#d8dde8"/>').join('');
   else if (a.capuz) s += '<path d="M78 152 C84 170 116 170 122 152" fill="none" stroke="' + a.escura + '" stroke-width="5"/><path d="M90 162 L88 186 M110 162 L112 186" stroke="#d8dde8" stroke-width="3" stroke-linecap="round"/>';
   else if (f) s += '<path d="M78 152 C86 172 114 172 122 152 C114 156 86 156 78 152Z" fill="' + P + '"/><path d="M78 152 C86 172 114 172 122 152" fill="none" stroke="' + a.escura + '" stroke-width="3"/><circle cx="100" cy="170" r="4" fill="url(#' + u + 'o)"/>';
   else s += '<path d="M84 150 L100 176 L116 150Z" fill="#fff"/><path d="M84 150 L100 178 L72 200 L60 200 C64 176 72 160 84 150Z" fill="' + a.escura + '"/><path d="M116 150 L100 178 L128 200 L140 200 C136 176 128 160 116 150Z" fill="' + a.escura + '"/>';
   if (a.brilho) s += '<g fill="#fff" opacity=".85"><circle cx="62" cy="182" r="2"/><circle cx="76" cy="192" r="1.6"/><circle cx="128" cy="186" r="2"/><circle cx="142" cy="178" r="1.6"/><circle cx="112" cy="194" r="1.4"/><circle cx="86" cy="180" r="1.4"/></g>';
   if (a.corrente) s += '<path d="M78 156 C84 182 116 182 122 156" fill="none" stroke="url(#' + u + 'o)" stroke-width="5" stroke-dasharray="5 2"/><circle cx="100" cy="182" r="8" fill="url(#' + u + 'o)" stroke="#b07a00" stroke-width="2"/><path d="M96 182 h8" stroke="#b07a00" stroke-width="2"/>';
+  if (a.instrumento) s += '<g transform="translate(18 -6)">';
+  if (a.instrumento === 'guitarra') s += '<g transform="rotate(-35 46 176)"><rect x="40" y="96" width="9" height="62" rx="2" fill="#6d4420"/><rect x="38" y="88" width="13" height="12" rx="3" fill="#1b1b22"/><path d="M28 156 C20 150 24 138 34 140 C40 141 42 146 45 146 C48 146 50 141 56 140 C66 138 70 150 62 156 C72 162 68 182 52 184 L38 184 C22 182 18 162 28 156Z" fill="#e03a3a" stroke="#7a1010" stroke-width="2.5"/><rect x="36" y="160" width="18" height="5" rx="2" fill="#f4efe2"/><circle cx="45" cy="172" r="3" fill="#1b1b22"/></g>';
+  if (a.instrumento === 'viola' || a.instrumento === 'violao') s += '<g transform="rotate(-38 48 176)"><rect x="43" y="92" width="9" height="66" rx="2" fill="#5a3a1e"/><rect x="40" y="84" width="15" height="12" rx="3" fill="#3a2414"/><path d="M47 140 C32 140 28 152 34 160 C24 166 24 186 47 188 C70 186 70 166 60 160 C66 152 62 140 47 140Z" fill="' + (a.instrumento === 'viola' ? '#c98a3a' : '#e0a860') + '" stroke="#6d4420" stroke-width="2.5"/><circle cx="47" cy="164" r="6" fill="#3a2414"/><rect x="40" y="176" width="14" height="4" rx="2" fill="#3a2414"/></g>';
+  if (a.instrumento === 'bola') s += '<g transform="translate(40 174)"><circle r="20" fill="#fff" stroke="#1b1b22" stroke-width="2.5"/><path d="M0 -7 L7 -2 L4 6 L-4 6 L-7 -2Z" fill="#1b1b22"/><path d="M0 -7 V-20 M7 -2 L19 -6 M4 6 L12 16 M-4 6 L-12 16 M-7 -2 L-19 -6" stroke="#1b1b22" stroke-width="2"/></g>';
+  if (a.instrumento === 'maracas') s += '<g transform="rotate(-20 40 170)"><rect x="37" y="168" width="6" height="26" rx="3" fill="#6d4420"/><ellipse cx="40" cy="160" rx="13" ry="15" fill="#e8457a" stroke="#a8125e" stroke-width="2"/><path d="M30 156 h20 M30 164 h20" stroke="#ffd23f" stroke-width="3"/></g><g transform="rotate(15 62 176)"><rect x="59" y="174" width="6" height="24" rx="3" fill="#6d4420"/><ellipse cx="62" cy="166" rx="11" ry="13" fill="#13a7b5" stroke="#0b6f78" stroke-width="2"/><path d="M53 162 h18" stroke="#ffd23f" stroke-width="3"/></g>';
+  if (a.instrumento === 'pandeiro') s += '<g transform="translate(42 172)"><circle r="21" fill="#f4efe2" stroke="#8a5a2a" stroke-width="6"/>' + [0,60,120,180,240,300].map(g => '<g transform="rotate(' + g + ') translate(0 -21)"><rect x="-4" y="-3" width="8" height="6" rx="1" fill="url(#' + u + 'o)" stroke="#8a6a20" stroke-width="1"/></g>').join('') + '</g>';
+  if (a.instrumento) s += '</g>';
   // pescoco, orelhas e rosto
   s += '<path d="M86 124 L86 152 C92 158 108 158 114 152 L114 124Z" fill="' + S + '"/>' +
        '<ellipse cx="64" cy="98" rx="8" ry="11" fill="' + S + '"/><ellipse cx="136" cy="98" rx="8" ry="11" fill="' + S + '"/>' +
@@ -991,6 +1013,11 @@ function avatarSvg(idx, coroa){
     longo: '<path d="M64 92 C60 56 80 40 104 40 C126 40 142 56 138 90 C130 70 116 62 96 62 C88 74 76 84 64 92Z" fill="' + C + '"/><path d="M90 48 C104 44 120 50 128 62" stroke="' + L + '" stroke-width="5" fill="none" stroke-linecap="round"/>',
     afro: '<path d="M66 84 C68 62 84 54 100 54 C116 54 132 62 134 84 C124 72 112 68 100 68 C88 68 76 72 66 84Z" fill="' + C + '"/><rect x="66" y="58" width="68" height="8" rx="4" fill="#ffd23f"/>',
     franja: '<path d="M64 96 C58 54 82 40 104 40 C128 40 142 56 138 96 C134 80 128 72 122 70 L114 84 L106 70 L96 84 L86 70 L76 84 C72 86 68 90 64 96Z" fill="' + C + '"/><path d="M92 46 C106 42 120 48 128 58" stroke="' + L + '" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    moicano: '<path d="M66 90 C64 64 80 52 100 52 C120 52 136 64 134 90 C126 76 114 70 100 70 C86 70 74 76 66 90Z" fill="' + C + '" opacity=".55"/><path d="M84 70 L80 40 L90 50 L88 18 L97 38 L100 4 L104 36 L113 16 L111 48 L121 40 L116 70 Z" fill="url(#' + u + 'mo)" stroke="#a8125e" stroke-width="2" stroke-linejoin="round"/><path d="M92 60 L91 40 M100 58 L100 22 M108 60 L110 38" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>',
+    desgrenhado: '<path d="M62 96 C56 56 80 38 102 38 C126 38 146 56 138 96 C136 80 130 70 124 66 L120 78 L112 64 L104 78 L96 64 L88 78 L80 66 C72 74 66 84 62 96Z" fill="' + C + '"/><path d="M84 46 C98 40 116 42 128 54" stroke="' + L + '" stroke-width="4" fill="none" stroke-linecap="round"/>',
+    cachao: '<g fill="' + C + '">' + [[72,62,13],[86,52,14],[100,48,15],[114,52,14],[128,62,13]].map(c => '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '"/>').join('') + '</g>',
+    medio: '<path d="M64 92 C60 56 80 42 100 42 C120 42 140 56 136 92 C132 74 118 62 102 60 L100 62 L98 60 C82 62 68 74 64 92Z" fill="' + C + '"/>',
+    mullet: '<path d="M66 86 C62 56 82 44 100 44 C118 44 138 56 134 86 C128 70 116 62 100 62 C84 62 72 70 66 86Z" fill="' + C + '"/>',
     dreads: '<path d="M66 86 C62 56 82 44 100 44 C118 44 138 56 134 86 C128 70 116 62 100 62 C84 62 72 70 66 86Z" fill="' + C + '"/>',
     lateral: '<path d="M64 92 C58 54 80 36 104 36 C130 36 144 54 136 84 C126 70 108 62 84 66 C76 72 68 82 64 92Z" fill="' + C + '"/><path d="M66 74 C84 42 122 36 142 58 C120 50 94 56 66 74Z" fill="' + L + '"/>',
     careca: '<path d="M64 100 C62 82 66 72 70 66 L75 94Z M136 100 C138 82 134 72 130 66 L125 94Z" fill="' + C + '"/><path d="M84 54 C92 50 108 50 116 54" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5"/>',
@@ -1005,12 +1032,17 @@ function avatarSvg(idx, coroa){
     chanel: '<path d="M64 92 C60 54 82 42 102 42 C124 42 142 56 136 92 C132 76 120 62 100 62 C96 70 80 76 64 92Z" fill="' + C + '"/><path d="M86 50 C100 44 118 48 128 60" stroke="' + L + '" stroke-width="5" fill="none" stroke-linecap="round"/>'
   };
   s += cab[a.estilo];
+  if (a.lenco) s += '<path d="M62 64 C78 46 122 46 138 64 L136 72 C120 58 80 58 64 72Z" fill="#13a7b5"/><g fill="#ffd23f"><circle cx="80" cy="58" r="2.5"/><circle cx="100" cy="53" r="2.5"/><circle cx="120" cy="58" r="2.5"/></g><path d="M138 64 q16 -4 20 8 q-12 -2 -20 0Z" fill="#13a7b5"/>';
+  if (a.bandana) s += '<path d="M64 66 C80 56 120 56 136 66 L136 74 C120 64 80 64 64 74Z" fill="#e8457a"/><path d="M64 70 C80 60 120 60 136 70" stroke="#ffd23f" stroke-width="2.5" fill="none" stroke-dasharray="4 4"/><path d="M136 70 l14 8 -4 6 -12 -8Z" fill="#e8457a"/>';
+  if (a.faixa) s += '<path d="M60 66 C78 50 122 50 140 66" stroke="#ffd23f" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="132" cy="58" r="6" fill="#e8457a"/>';
+  if (a.florCabelo) s += '<g transform="translate(130 50)">' + [0,60,120,180,240,300].map(g => '<ellipse rx="6" ry="11" transform="rotate(' + g + ') translate(0 -9)" fill="#ff3fa4"/>').join('') + '<circle r="6" fill="#ffd23f"/></g>';
   if (a.gorro) s += '<path d="M56 64 C50 18 150 18 144 64Z" fill="#1fa35b"/><path d="M58 56 C70 38 130 38 142 56 L144 64 C130 50 70 50 56 64Z" fill="#ffd23f"/><rect x="56" y="58" width="88" height="11" rx="5" fill="#e03a3a"/>';
   if (a.boina) s += '<g transform="rotate(-8 100 50)"><path d="M60 60 C56 28 146 24 148 52 C150 64 122 62 100 62 C80 62 62 68 60 60Z" fill="#2b2f3a"/><circle cx="104" cy="28" r="4" fill="#2b2f3a"/></g>';
   if (a.cocar) s += '<rect x="66" y="58" width="68" height="10" rx="5" fill="#ffd23f" stroke="#e0a100" stroke-width="2"/><circle cx="100" cy="63" r="4" fill="#e8457a"/><circle cx="84" cy="63" r="3" fill="#13a7b5"/><circle cx="116" cy="63" r="3" fill="#13a7b5"/>';
   if (a.panama) s += '<path d="M74 52 C72 30 82 24 100 24 C118 24 128 30 126 52Z" fill="#ead7a4"/><path d="M100 26 C96 34 96 42 100 50" stroke="#c9b37a" stroke-width="3" fill="none"/><rect x="74" y="42" width="52" height="9" fill="#141414"/><path d="M48 54 C58 66 142 66 152 54 C142 46 132 54 100 54 C68 54 58 46 48 54Z" fill="#f2e2b6" stroke="#c9b37a" stroke-width="3"/>';
+  if (a.franjaReta) s += '<path d="M68 80 C66 54 82 44 100 44 C118 44 134 54 132 80 Z" fill="' + C + '"/>';
   if (a.chapeu) s += '<path d="M72 50 C70 26 80 18 100 18 C120 18 130 26 128 50Z" fill="' + (a.chapeuCor || '#8b5a2b') + '"/><path d="M100 20 C96 30 96 40 100 48" stroke="rgba(0,0,0,.25)" stroke-width="3" fill="none"/>' +
-                     '<rect x="72" y="40" width="56" height="8" fill="' + (a.chapeuCor ? '#fff' : '#3a2414') + '"/><path d="M40 52 C50 66 150 66 160 52 C150 44 140 52 100 52 C60 52 50 44 40 52Z" fill="' + (a.chapeuCor ? '#ff7fb0' : '#a06a35') + '" stroke="rgba(0,0,0,.3)" stroke-width="3"/>';
+                     '<rect x="72" y="40" width="56" height="8" fill="' + (a.chapeuAba ? '#6d3a1a' : (a.chapeuCor ? '#fff' : '#3a2414')) + '"/><path d="M40 52 C50 66 150 66 160 52 C150 44 140 52 100 52 C60 52 50 44 40 52Z" fill="' + (a.chapeuAba || (a.chapeuCor ? '#ff7fb0' : '#a06a35')) + '" stroke="rgba(0,0,0,.3)" stroke-width="3"/>';
   if (a.bone) s += '<path d="M64 74 C62 44 80 34 100 34 C122 34 138 46 136 74 C120 66 80 66 64 74Z" fill="#ffd23f"/><path d="M64 74 C80 66 120 66 136 74 L150 76 C152 82 140 84 130 80 C110 74 86 74 64 78Z" fill="#141414"/><circle cx="100" cy="36" r="4" fill="#141414"/><path d="M100 50 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z" fill="#141414"/>';
   if (a.tiara) s += '<path d="M70 64 C84 52 116 52 130 64" stroke="url(#' + u + 'o)" stroke-width="5" fill="none" stroke-linecap="round"/>' + [[78,58,6],[100,48,9],[122,58,6]].map(t => '<path transform="translate(' + t[0] + ' ' + t[1] + ') scale(' + (t[2] / 10) + ')" d="M0 -10 L3 -3 L10 -3 L4 2 L6 10 L0 5 L-6 10 L-4 2 L-10 -3 L-3 -3Z" fill="url(#' + u + 'o)" stroke="#d9500b" stroke-width="1.5"/>').join('');
   // sobrancelhas e olhos felizes (cantando)
@@ -1020,11 +1052,14 @@ function avatarSvg(idx, coroa){
   if (a.oculosJuliet) s += '<path d="M70 86 H130 L126 98 C120 104 106 104 102 96 L98 96 C94 104 80 104 74 98Z" fill="#ffb300" stroke="#8a5a00" stroke-width="2"/><path d="M78 90 L84 95 M108 90 L114 95" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>';
   if (a.oculosCoracao) s += '<path d="M86 104 C74 96 72 84 80 82 C84 81 86 84 86 86 C86 84 88 81 92 82 C100 84 98 96 86 104Z M114 104 C102 96 100 84 108 82 C112 81 114 84 114 86 C114 84 116 81 120 82 C128 84 126 96 114 104Z" fill="#ff3fa4" stroke="#a8125e" stroke-width="2"/><path d="M98 88 H102" stroke="#a8125e" stroke-width="3"/>';
   if (a.oculos) s += '<path d="M72 86 H128 V90 C128 100 120 104 112 104 C104 104 102 96 100 92 C98 96 96 104 88 104 C80 104 72 100 72 90Z" fill="#111"/><path d="M78 90 L84 96 M106 90 L112 96" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>';
-  else if (!a.oculosJuliet && !a.oculosCoracao) {
+  else if (!a.oculosJuliet && !a.oculosCoracao && !a.aviador) {
     s += '<path d="M78 93 Q86 85 94 93 M106 93 Q114 85 122 93" stroke="#2a1a12" stroke-width="3.6" fill="none" stroke-linecap="round"/>';
     if (f) s += '<path d="M78 92 l-4 -3 M94 92 l3 -4 M106 92 l-3 -4 M122 92 l4 -3" stroke="#2a1a12" stroke-width="2" stroke-linecap="round"/>';
   }
-  if (a.oculosRedondos) s += '<circle cx="86" cy="91" r="11" fill="rgba(255,255,255,.18)" stroke="#3a2a1a" stroke-width="3"/><circle cx="114" cy="91" r="11" fill="rgba(255,255,255,.18)" stroke="#3a2a1a" stroke-width="3"/><path d="M97 90 H103 M75 89 L67 86 M125 89 L133 86" stroke="#3a2a1a" stroke-width="3" stroke-linecap="round"/>';
+  if (a.aviador) s += '<path d="M72 86 H97 C98 96 94 104 84 104 C74 104 70 96 72 86Z M103 86 H128 C130 96 126 104 116 104 C106 104 102 96 103 86Z" fill="#2a2a33" stroke="#c9a227" stroke-width="2.5"/><path d="M97 88 H103 M72 86 L64 84 M128 86 L136 84" stroke="#c9a227" stroke-width="2.5"/><path d="M78 90 L84 96 M108 90 L114 96" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>';
+  if (a.argolaGrande) s += '<circle cx="62" cy="120" r="11" fill="none" stroke="url(#' + u + 'o)" stroke-width="4"/><circle cx="138" cy="120" r="11" fill="none" stroke="url(#' + u + 'o)" stroke-width="4"/>';
+  if (a.bigode) s += '<path d="M86 113 C92 108 98 109 100 112 C102 109 108 108 114 113 C108 116 102 115 100 114 C98 115 92 116 86 113Z" fill="' + C + '"/>';
+  if (a.oculosRedondos) s += '<circle cx="86" cy="91" r="11" fill="' + (a.lente || 'rgba(255,255,255,.18)') + '" stroke="#3a2a1a" stroke-width="3"/><circle cx="114" cy="91" r="11" fill="' + (a.lente || 'rgba(255,255,255,.18)') + '" stroke="#3a2a1a" stroke-width="3"/><path d="M97 90 H103 M75 89 L67 86 M125 89 L133 86" stroke="#3a2a1a" stroke-width="3" stroke-linecap="round"/>';
   if (a.estrelaRosto) s += '<path transform="translate(126 104) scale(.55)" d="M0 -10 L3 -3 L10 -3 L4 2 L6 10 L0 5 L-6 10 L-4 2 L-10 -3 L-3 -3Z" fill="#ffd23f" stroke="#e0a100" stroke-width="2"/>';
   // nariz, bochechas e boca
   s += '<path d="M100 98 Q96 108 101 110" stroke="' + S + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
@@ -1034,6 +1069,15 @@ function avatarSvg(idx, coroa){
        '<path d="M93 128 Q100 123 107 128 Q104 132 100 132 Q96 132 93 128Z" fill="#ff6b81"/>';
   if (f) s += '<path d="M88 116 Q100 112 112 116" stroke="#c2185b" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
   if (a.flor) s += '<g transform="translate(136 52)">' + [0,72,144,216,288].map(g => '<ellipse rx="5" ry="9" transform="rotate(' + g + ') translate(0 -8)" fill="#ff3fa4"/>').join('') + '<circle r="5" fill="#ffd23f"/></g>';
+  if (a.paz) s += '<path d="M88 150 C92 160 108 160 112 150" stroke="#7a4a1a" stroke-width="2" fill="none"/><g transform="translate(100 166)"><circle r="7" fill="#fff" stroke="#3a3a3a" stroke-width="2"/><path d="M0 -7 V7 M0 0 L-5 5 M0 0 L5 5" stroke="#3a3a3a" stroke-width="2"/></g>';
+  if (a.golaGrande) s += '<path d="M84 150 L70 176 L60 156 Z M116 150 L130 176 L140 156 Z" fill="#ffd23f" stroke="#e0a100" stroke-width="2"/><g fill="#fff" opacity=".35"><circle cx="54" cy="184" r="5"/><circle cx="74" cy="196" r="4"/><circle cx="132" cy="188" r="5"/><circle cx="150" cy="176" r="4"/></g>';
+  if (a.contas) s += '<g>' + [0,1,2,3,4,5,6,7,8,9].map(k => { const t = k / 9, x = 84 + 32 * t, y = 154 + 16 * Math.sin(Math.PI * t); return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3" fill="' + ['#13a7b5','#ffd23f','#3ddc84','#ff7a1a'][k % 4] + '"/>'; }).join('') + '</g>';
+  if (a.estampa) s += '<path transform="translate(100 182) scale(.9)" d="M0 -12 L3.5 -4 L12 -4 L5 1.5 L7.5 10 L0 5 L-7.5 10 L-5 1.5 L-12 -4 L-3.5 -4Z" fill="#fff"/>';
+  if (a.pulseira) s += '<rect x="141" y="176" width="26" height="7" rx="3" fill="#1b1b22"/><g fill="#d8dde8"><circle cx="146" cy="179.5" r="1.6"/><circle cx="152" cy="179.5" r="1.6"/><circle cx="158" cy="179.5" r="1.6"/><circle cx="164" cy="179.5" r="1.6"/></g>';
+  if (a.camisa) s += '<text x="100" y="190" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="26" fill="' + (a.numCor || '#fff') + '" stroke="#fff" stroke-width="1.2">' + a.camisa + '</text>';
+  if (a.raio) s += '<path d="M104 162 L92 180 L100 180 L94 198 L110 176 L102 176 L108 162Z" fill="#ffd23f" stroke="#e0a100" stroke-width="1.5"/>';
+  if (a.alfinetes) s += '<g stroke="#d8dde8" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M62 172 l10 -6 M64 176 l10 -6"/><circle cx="61" cy="174" r="2.2"/><path d="M128 168 l10 6 M126 172 l10 6"/><circle cx="139" cy="174" r="2.2"/></g>';
+  if (a.brincoArgola) s += '<circle cx="62" cy="112" r="5" fill="none" stroke="#d8dde8" stroke-width="2.5"/><circle cx="63" cy="104" r="2" fill="#d8dde8"/>';
   if (a.perolas) s += '<g fill="#fff" stroke="#d8dde8" stroke-width="1">' + [0,1,2,3,4,5,6,7,8].map(k => { const t = k / 8, x = 82 + 36 * t, y = 150 + 14 * Math.sin(Math.PI * t); return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.4"/>'; }).join('') + '</g>';
   if (a.brinco) s += '<circle cx="62" cy="110" r="3.5" fill="#d8dde8" stroke="#8a90a0" stroke-width="1.5"/>';
   if (a.gargantilha) s += '<path d="M86 140 C94 146 106 146 114 140" stroke="#141414" stroke-width="5" fill="none"/><circle cx="100" cy="146" r="3" fill="#d8dde8"/>';
