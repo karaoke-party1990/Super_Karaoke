@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Karaokê Party Box</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@400;700;900&display=swap">
@@ -244,6 +245,7 @@ tr.faixa:focus-visible{outline:none}
 .quem{font-family:var(--display);font-size:clamp(1.5rem,5vw,2.2rem);color:var(--bg);margin:0 0 2px;line-height:1.15;overflow-wrap:anywhere;text-wrap:balance}
 .rank td.pos{width:44px;font-weight:900;color:var(--orange-deep)}
 .rank td.num,.rank th.num{text-align:right;width:84px}
+.empate{background:#fff3cd;border:2px solid var(--orange);color:var(--ink);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-weight:900;text-align:center;text-wrap:balance}
 .rank tr.eu td{background:var(--yellow)!important;font-weight:900}
 #bloco-score{text-align:left}
 #bloco-score .rotulo{text-align:center;margin-bottom:10px}
@@ -256,7 +258,8 @@ tr.faixa:focus-visible{outline:none}
 .escolha-box .search{margin:14px 0 10px}
 .escolha-lista{list-style:none;margin:0 0 6px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:40vh;overflow:auto}
 .escolha-lista button{width:100%;text-align:left;font:inherit;font-weight:700;border:2px solid var(--line);background:#f1f5ff;color:var(--ink);border-radius:10px;padding:8px 10px;cursor:pointer;overflow-wrap:anywhere}
-.escolha-lista button b{color:var(--orange-deep);margin-right:6px}
+.escolha-lista button{display:flex;align-items:center;gap:8px}
+.escolha-lista button b{color:var(--orange-deep)}
 .escolha-lista button.sel{background:var(--yellow);border-color:var(--orange)}
 .escolha-box .proxima-aviso{text-align:center}
 .resultados-fila li.cantor{cursor:pointer}
@@ -264,7 +267,14 @@ tr.faixa:focus-visible{outline:none}
 .resultados-fila li.cab{background:rgba(255,210,63,.9);color:var(--ink);font-weight:900}
 .cad{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .cad .search{margin:0;flex:1 1 240px;max-width:420px}
-.cad .search.sexo{flex:0 0 auto;width:auto}
+.avs{display:flex;gap:8px;flex-wrap:wrap;flex-basis:100%}
+.avs button{display:flex;flex-direction:column;align-items:center;gap:4px;background:#f1f5ff;border:3px solid transparent;border-radius:14px;padding:6px 8px;cursor:pointer;font:inherit;font-size:.8rem;font-weight:900;color:var(--ink)}
+.avs button[aria-checked="true"]{border-color:var(--orange);background:var(--yellow)}
+.avs button span.av{width:64px;height:64px}
+.av{display:inline-block;width:30px;height:30px;border-radius:50%;overflow:hidden;flex:none;vertical-align:middle;box-shadow:0 0 0 2px #ffd23f}
+.av svg{width:100%;height:100%;display:block}
+.com-av{display:inline-flex;align-items:center;gap:8px}
+button.av-troca{background:none;border:0;padding:0;cursor:pointer}
 .festa-arte .avatar svg{width:100%;height:100%;display:block;border-radius:50%}
 .festa-arte .avatar{overflow:hidden;padding:0}
 .btn.mini-del{padding:5px 10px;font-size:.8rem;box-shadow:none;background:#fff;color:var(--orange-deep);box-shadow:inset 0 0 0 2px var(--orange-deep)}
@@ -279,9 +289,9 @@ tr.faixa:focus-visible{outline:none}
 /* Tela do campeao */
 .festa{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 35%,#1f5bff 0%,#0a2a86 55%,#050e30 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:16px}
 .festa-box{position:relative;z-index:2;text-align:center;color:#fff;max-width:640px;width:100%}
-.festa-arte{position:relative;width:min(300px,62vw);margin:0 auto}
+.festa-arte{position:relative;width:min(320px,62vw);margin:60px auto 0}
 .festa-arte svg{display:block;width:100%;height:auto}
-.festa-arte .avatar{position:absolute;left:50%;top:6%;transform:translateX(-50%);width:34%;aspect-ratio:1;border-radius:50%;background:var(--orange);border:5px solid var(--yellow);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:clamp(2rem,9vw,3.4rem);color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.3);text-shadow:0 3px 0 var(--orange-deep)}
+.festa-arte .avatar{position:absolute;left:50%;top:-6%;transform:translateX(-50%);width:48%;aspect-ratio:1;border-radius:50%;background:var(--orange);border:5px solid var(--yellow);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:clamp(2rem,9vw,3.4rem);color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.3);text-shadow:0 3px 0 var(--orange-deep)}
 .festa h2{font-size:clamp(2rem,7vw,3.4rem);color:var(--yellow);text-shadow:0 4px 0 var(--orange-deep);margin-top:10px;overflow-wrap:anywhere}
 .festa .estrela{font-size:clamp(1.3rem,4.5vw,2rem);font-weight:900;margin:6px 0 4px}
 .festa .festa-media{font-weight:700;opacity:.9;margin:0 0 18px}
@@ -368,16 +378,13 @@ td.data{white-space:nowrap}
       </div>
       <div class="panel">
         <form id="form-cantor" class="cad" autocomplete="off">
-          <input id="nome-cantor" class="search" type="text" maxlength="34" placeholder="Nome e m ou f (ex: Alisson m) e Enter" aria-label="Nome do cantor">
-          <select id="sexo-cantor" class="search sexo" aria-label="Homem ou mulher">
-            <option value="m">M · homem</option>
-            <option value="f">F · mulher</option>
-          </select>
+          <input id="nome-cantor" class="search" type="text" maxlength="34" placeholder="Nome do cantor e Enter" aria-label="Nome do cantor">
           <button class="btn" type="submit">Cadastrar</button>
+          <div class="avs" id="avs" role="radiogroup" aria-label="Escolha o avatar"></div>
         </form>
         <div class="table-wrap">
           <table class="rank">
-            <thead><tr><th>Nº</th><th>Nome</th><th>M/F</th><th class="num">Média</th><th class="num">Músicas</th><th></th></tr></thead>
+            <thead><tr><th>Nº</th><th>Nome</th><th class="num">Média</th><th class="num">Músicas</th><th></th></tr></thead>
             <tbody id="cantores-corpo"></tbody>
           </table>
         </div>
@@ -560,11 +567,11 @@ const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 const el = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('pt-BR');
 
-function toast(msg){
+function toast(msg, ms){
   const t = el('toast');
   t.textContent = msg; t.hidden = false;
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => { t.hidden = true; }, 3200);
+  toast._t = setTimeout(() => { t.hidden = true; }, ms || 3200);
 }
 
 /* Sorteio: numero de 65 a 100 e mensagem pela faixa (limite de cima fica na faixa seguinte) */
@@ -639,11 +646,14 @@ const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(
 function carregaCantores(){
   try{
     const c = JSON.parse(localStorage.getItem('karaoke_cantores') || '[]');
-    if (Array.isArray(c)) CANTORES = c.filter(x => x && x.nome).map(x => ({ id: String(x.id || novoId()), nome: String(x.nome), sexo: x.sexo === 'f' ? 'f' : 'm', soma: Number(x.soma) || 0, qtd: Number(x.qtd) || 0 }));
+    if (Array.isArray(c)) CANTORES = c.filter(x => x && x.nome).map(x => ({ id: String(x.id || novoId()), nome: String(x.nome), av: (Number.isInteger(x.av) && x.av >= 0 && x.av < 6) ? x.av : (x.sexo === 'f' ? 3 : 0), soma: Number(x.soma) || 0, qtd: Number(x.qtd) || 0 }));
   }catch(e){}
 }
 function salvaCantores(){ try{ localStorage.setItem('karaoke_cantores', JSON.stringify(CANTORES)); }catch(e){} }
 const cantorPorId = id => CANTORES.find(c => c.id === id);
+const sexoDe = c => (AVATARES[c.av] || AVATARES[0]).sexo;
+function miniAv(idx){ const sp = document.createElement('span'); sp.className = 'av'; sp.innerHTML = avatarSvg(idx, false); return sp; }
+function comAv(idx, nome){ const sp = document.createElement('span'); sp.className = 'com-av'; sp.append(miniAv(idx), document.createTextNode(nome)); return sp; }
 function nomesDe(ids){
   const n = ids.map(cantorPorId).filter(Boolean).map(c => c.nome);
   if (n.length <= 1) return n.join('');
@@ -675,7 +685,18 @@ function registraNota(ids, nota){
 }
 function ranking(){
   return CANTORES.filter(c => c.qtd > 0)
-    .sort((a, b) => media(b) - media(a) || b.qtd - a.qtd || a.nome.localeCompare(b.nome, 'pt-BR'));
+    .sort((a, b) => chaveMedia(b) - chaveMedia(a) || b.qtd - a.qtd || a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+const chaveMedia = c => Math.round(media(c) * 1000);
+/* Empate no 1o lugar: lista de quem divide a maior media (vazia se nao houver empate) */
+function empateTopo(){
+  const lista = ranking();
+  if (lista.length < 2) return [];
+  const top = lista.filter(c => chaveMedia(c) === chaveMedia(lista[0]));
+  return top.length > 1 ? top : [];
+}
+function textoEmpate(e){
+  return 'Empate no 1º lugar entre ' + nomesDe(e.map(c => c.id)) + ' (média ' + fmtMedia(e[0]) + '). Para desempatar, cada um canta mais uma sozinho.';
 }
 function tabelaRanking(box, destaque){
   box.textContent = '';
@@ -684,15 +705,22 @@ function tabelaRanking(box, destaque){
     const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Ninguém pontuou ainda.';
     box.appendChild(p); return;
   }
+  const emp = empateTopo();
+  if (emp.length){
+    const av = document.createElement('p'); av.className = 'empate'; av.textContent = '⚔️ ' + textoEmpate(emp);
+    box.appendChild(av);
+  }
   const wrap = document.createElement('div'); wrap.className = 'table-wrap';
   const t = document.createElement('table'); t.className = 'rank';
   t.innerHTML = '<thead><tr><th>#</th><th>Cantor</th><th class="num">Média</th><th class="num">Músicas</th></tr></thead>';
   const tb = document.createElement('tbody');
+  let pos = 0, ult = null;
   lista.forEach((c, i) => {
+    if (chaveMedia(c) !== ult){ pos = i + 1; ult = chaveMedia(c); }
     const tr = document.createElement('tr');
     if (destaque && destaque.includes(c.id)) tr.className = 'eu';
-    const cel = (txt, cls) => { const td = document.createElement('td'); td.textContent = txt; if (cls) td.className = cls; tr.appendChild(td); };
-    cel(i + 1 + 'º', 'pos'); cel(c.nome); cel(fmtMedia(c), 'num'); cel(c.qtd, 'num');
+    const cel = (txt, cls) => { const td = document.createElement('td'); td.textContent = txt; if (cls) td.className = cls; tr.appendChild(td); return td; };
+    cel(pos + 'º', 'pos'); cel('').appendChild(comAv(c.av, c.nome)); cel(fmtMedia(c), 'num'); cel(c.qtd, 'num');
     tb.appendChild(tr);
   });
   t.appendChild(tb); wrap.appendChild(t); box.appendChild(wrap);
@@ -714,7 +742,16 @@ function desenhaCantores(){
   CANTORES.forEach((c, i) => {
     const tr = document.createElement('tr');
     const cel = (txt, cls) => { const td = document.createElement('td'); td.textContent = txt; if (cls) td.className = cls; tr.appendChild(td); return td; };
-    cel(i + 1, 'pos'); cel(c.nome); cel(c.sexo === 'f' ? 'F' : 'M'); cel(fmtMedia(c), 'num'); cel(c.qtd, 'num');
+    cel(i + 1, 'pos');
+    const tn = cel('');
+    const tb2 = document.createElement('button');
+    tb2.type = 'button'; tb2.className = 'av-troca'; tb2.title = 'Trocar avatar';
+    tb2.setAttribute('aria-label', 'Trocar avatar de ' + c.nome);
+    tb2.appendChild(miniAv(c.av));
+    tb2.addEventListener('click', () => { c.av = (c.av + 1) % AVATARES.length; salvaCantores(); desenhaCantores(); });
+    const ln = document.createElement('span'); ln.className = 'com-av'; ln.append(tb2, document.createTextNode(c.nome));
+    tn.appendChild(ln);
+    cel(fmtMedia(c), 'num'); cel(c.qtd, 'num');
     const td = cel('');
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'btn mini-del'; b.textContent = 'Remover';
@@ -728,19 +765,34 @@ function desenhaCantores(){
   });
   el('cantores-vazio').hidden = CANTORES.length > 0;
 }
+let AV_ESCOLHIDO = 0;
+function desenhaAvs(){
+  const box = el('avs');
+  box.textContent = '';
+  AVATARES.forEach((a, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(i === AV_ESCOLHIDO));
+    b.title = a.nome + (a.sexo === 'f' ? ' (mulher)' : ' (homem)');
+    const t = document.createElement('span'); t.textContent = a.nome;
+    b.append(miniAv(i), t);
+    b.addEventListener('click', () => { AV_ESCOLHIDO = i; desenhaAvs(); el('nome-cantor').focus(); });
+    box.appendChild(b);
+  });
+}
 el('form-cantor').addEventListener('submit', e => {
   e.preventDefault();
   const campo = el('nome-cantor');
   let nome = campo.value.trim().replace(/\s+/g, ' ');
-  let sexo = el('sexo-cantor').value === 'f' ? 'f' : 'm';
-  // "Alisson m" ou "Maria f": a letra no fim do nome marca homem ou mulher
+  let av = AV_ESCOLHIDO;
+  // atalho: "Alisson m" ou "Maria f" troca para um avatar de homem ou de mulher
   const m = nome.match(/^(.+?)[\s,;-]+\(?([mfMF])\)?$/);
-  if (m){ nome = m[1].trim(); sexo = m[2].toLowerCase(); }
+  if (m){ nome = m[1].trim(); const sx = m[2].toLowerCase(); if (AVATARES[av].sexo !== sx) av = sx === 'f' ? 3 : 0; }
   if (!nome) return;
   if (CANTORES.some(c => norm(c.nome) === norm(nome))){ toast(nome + ' já está cadastrado.'); return; }
-  CANTORES.push({ id: novoId(), nome, sexo, soma: 0, qtd: 0 });
+  CANTORES.push({ id: novoId(), nome, av, soma: 0, qtd: 0 });
   salvaCantores(); desenhaCantores();
-  toast(nome + ' (' + sexo.toUpperCase() + ') é o nº ' + CANTORES.length);
+  toast(nome + ' (' + AVATARES[av].nome + ') é o nº ' + CANTORES.length);
   campo.value = ''; campo.focus();
 });
 
@@ -758,8 +810,10 @@ function fmtData(iso){
 function finalizarLista(){
   const lista = ranking();
   if (!lista.length){ toast('Ninguém pontuou ainda. Cante pelo menos uma música com cantor.'); return; }
+  const emp = empateTopo();
+  if (emp.length){ toast(textoEmpate(emp), 6000); return; }
   const c = lista[0];
-  const titulo = { nome: c.nome, sexo: c.sexo, media: Math.round(media(c) * 10) / 10, qtd: c.qtd, data: new Date().toISOString() };
+  const titulo = { nome: c.nome, av: c.av, sexo: sexoDe(c), media: Math.round(media(c) * 10) / 10, qtd: c.qtd, data: new Date().toISOString() };
   CAMPEOES.unshift(titulo);
   salvaCampeoes();
   CANTORES.forEach(x => { x.soma = 0; x.qtd = 0; });
@@ -767,39 +821,102 @@ function finalizarLista(){
   desenhaCantores(); desenhaRankHome(); desenhaCampeoes();
   mostraFesta(titulo);
 }
-function botaoFinalizar(btn){ confirmaDuplo(btn, finalizarLista); }
+function botaoFinalizar(btn){
+  const emp = empateTopo();
+  if (emp.length){ toast(textoEmpate(emp), 6000); desenhaRankHome(); return; }
+  confirmaDuplo(btn, finalizarLista);
+}
 el('finalizar-home').addEventListener('click', e => botaoFinalizar(e.currentTarget));
 el('finalizar-cad').addEventListener('click', e => botaoFinalizar(e.currentTarget));
 
-function avatarSvg(sexo){
-  const pele = '#f2c29b', sombra = '#e0a77c';
-  if (sexo === 'f'){
-    return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
-      '<rect width="100" height="100" fill="#ff7a1a"/>' +
-      '<path d="M20 58 C14 20 34 10 50 10 C66 10 86 20 80 58 C82 78 76 92 70 100 H30 C24 92 18 78 20 58Z" fill="#5a2d14"/>' +
-      '<path d="M22 100 C24 82 36 76 50 76 C64 76 76 82 78 100Z" fill="#e8457a"/>' +
-      '<rect x="44" y="62" width="12" height="16" rx="5" fill="' + sombra + '"/>' +
-      '<ellipse cx="50" cy="46" rx="19" ry="22" fill="' + pele + '"/>' +
-      '<path d="M30 42 C30 24 44 20 52 20 C64 20 72 28 70 42 C62 34 50 30 38 36 C35 38 32 40 30 42Z" fill="#5a2d14"/>' +
-      '<circle cx="42" cy="47" r="2.6" fill="#1b1b2f"/><circle cx="58" cy="47" r="2.6" fill="#1b1b2f"/>' +
-      '<path d="M39 42 l-3 -2 M61 42 l3 -2" stroke="#1b1b2f" stroke-width="1.6" stroke-linecap="round"/>' +
-      '<path d="M43 56 Q50 62 57 56" fill="none" stroke="#c0392b" stroke-width="2.6" stroke-linecap="round"/>' +
-      '<circle cx="36" cy="53" r="3" fill="#ff8fab" opacity=".6"/><circle cx="64" cy="53" r="3" fill="#ff8fab" opacity=".6"/>' +
-      '<circle cx="31" cy="54" r="2.2" fill="#ffd23f"/><circle cx="69" cy="54" r="2.2" fill="#ffd23f"/>' +
-      '</svg>';
+/* 6 avatares: 0..2 homens, 3..5 mulheres. Desenho proprio em SVG. */
+const AVATARES = [
+  { sexo:'m', nome:'Sertanejo', pele:'#f5c7a1', sombra:'#e3a57f', cabelo:'#5a3a1e', luz:'#7a5230', roupa:'xadrez', escura:'#8e1b1b', estilo:'topete', chapeu:true },
+  { sexo:'m', nome:'Rapper',    pele:'#8d5524', sombra:'#6e3f19', cabelo:'#141010', luz:'#3a2a22', roupa:'#2b2f3a', escura:'#15171d', estilo:'crespo', barba:true, bone:true, corrente:true, capuz:true },
+  { sexo:'m', nome:'Roqueiro',  pele:'#d79a6a', sombra:'#b97c4f', cabelo:'#1a1a1a', luz:'#444',    roupa:'#e03a3a', escura:'#141414', estilo:'espetado', oculos:true, couro:true },
+  { sexo:'f', nome:'Popstar',   pele:'#f8d2b4', sombra:'#e8ad86', cabelo:'#f2c14e', luz:'#fff0a8', roupa:'#e8457a', escura:'#a8236a', estilo:'longo', tiara:true, brilho:true },
+  { sexo:'f', nome:'Diva',      pele:'#7a4a2a', sombra:'#5e3519', cabelo:'#150d0a', luz:'#3d2a20', roupa:'#8a3ad9', escura:'#5a1fa0', estilo:'afro', argola:true, brilho:true },
+  { sexo:'f', nome:'Roqueira',  pele:'#f0c09a', sombra:'#d9a07a', cabelo:'#8e2bd1', luz:'#d36bff', roupa:'#e03a3a', escura:'#141414', estilo:'franja', couro:true, gargantilha:true }
+];
+function avatarSvg(idx, coroa){
+  const a = AVATARES[idx] || AVATARES[0];
+  const f = a.sexo === 'f';
+  const u = 'av' + Math.random().toString(36).slice(2, 7);
+  const P = a.pele, S = a.sombra, C = a.cabelo, L = a.luz;
+  let s = '<svg viewBox="0 0 200 200" aria-hidden="true"><defs>' +
+    '<radialGradient id="' + u + 'b" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#ffb347"/><stop offset=".6" stop-color="#ff7a1a"/><stop offset="1" stop-color="#d9500b"/></radialGradient>' +
+    '<linearGradient id="' + u + 'o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a0"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#e0a100"/></linearGradient>' +
+    '<linearGradient id="' + u + 'm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5b6170"/><stop offset=".45" stop-color="#eef1f7"/><stop offset="1" stop-color="#5b6170"/></linearGradient>' +
+    '<pattern id="' + u + 'x" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#c62828"/><rect width="16" height="5" y="5" fill="#fff" opacity=".55"/><rect width="5" height="16" x="5" fill="#fff" opacity=".55"/><rect width="16" height="2" y="12" fill="#5a0f0f" opacity=".6"/></pattern>' +
+    '</defs><rect width="200" height="200" fill="url(#' + u + 'b)"/><g fill="#fff3a0" opacity=".25">';
+  for (let g = 0; g < 360; g += 30){
+    const r = d => d * Math.PI / 180;
+    s += '<path d="M100 95 L' + (100 + 160 * Math.cos(r(g - 6))).toFixed(1) + ' ' + (95 + 160 * Math.sin(r(g - 6))).toFixed(1) + ' L' + (100 + 160 * Math.cos(r(g + 6))).toFixed(1) + ' ' + (95 + 160 * Math.sin(r(g + 6))).toFixed(1) + 'Z"/>';
   }
-  return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
-    '<rect width="100" height="100" fill="#ff7a1a"/>' +
-    '<path d="M18 100 C20 82 34 76 50 76 C66 76 80 82 82 100Z" fill="#1f5bff"/>' +
-    '<path d="M42 76 L50 86 L58 76Z" fill="#fff"/>' +
-    '<rect x="44" y="62" width="12" height="16" rx="5" fill="' + sombra + '"/>' +
-    '<ellipse cx="30.5" cy="48" rx="3.5" ry="5" fill="' + sombra + '"/><ellipse cx="69.5" cy="48" rx="3.5" ry="5" fill="' + sombra + '"/>' +
-    '<ellipse cx="50" cy="46" rx="19" ry="22" fill="' + pele + '"/>' +
-    '<path d="M30 42 C28 22 42 16 52 17 C64 17 74 24 70 42 C68 34 64 30 60 29 C52 33 40 33 33 30 C31 34 30 38 30 42Z" fill="#2b1a10"/>' +
-    '<circle cx="42" cy="47" r="2.6" fill="#1b1b2f"/><circle cx="58" cy="47" r="2.6" fill="#1b1b2f"/>' +
-    '<path d="M37 41 h8 M55 41 h8" stroke="#2b1a10" stroke-width="2.2" stroke-linecap="round"/>' +
-    '<path d="M42 56 Q50 63 58 56" fill="none" stroke="#8e3b1f" stroke-width="2.6" stroke-linecap="round"/>' +
-    '</svg>';
+  s += '</g>';
+  // cabelo de tras
+  if (a.estilo === 'longo') s += '<path d="M56 92 C46 40 80 30 102 30 C128 30 156 44 146 96 C152 130 160 152 150 178 L52 178 C40 152 50 126 56 92Z" fill="' + C + '"/><path d="M62 120 C56 142 62 160 56 174 M140 120 C146 142 140 160 146 174" stroke="' + L + '" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>';
+  if (a.estilo === 'afro') s += '<circle cx="100" cy="74" r="58" fill="' + C + '"/><circle cx="58" cy="96" r="24" fill="' + C + '"/><circle cx="142" cy="96" r="24" fill="' + C + '"/>';
+  if (a.estilo === 'franja') s += '<path d="M56 92 C46 40 80 30 102 30 C128 30 156 44 146 96 C150 126 156 148 148 170 L54 170 C44 148 50 124 56 92Z" fill="' + C + '"/><path d="M64 130 C60 146 64 158 60 166 M138 130 C142 146 138 158 142 166" stroke="' + L + '" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>';
+  if (a.estilo === 'chanel') s += '<path d="M58 96 C50 48 80 34 100 34 C122 34 150 48 142 96 L146 126 C130 132 120 128 116 120 L84 120 C80 128 70 132 54 126Z" fill="' + C + '"/>';
+  // corpo
+  const roupa = a.roupa === 'xadrez' ? 'url(#' + u + 'x)' : a.roupa;
+  if (a.capuz) s += '<path d="M60 160 C56 132 76 124 100 124 C124 124 144 132 140 160Z" fill="' + a.roupa + '"/>';
+  s += '<path d="M28 200 C30 166 56 150 100 150 C144 150 170 166 172 200Z" fill="' + roupa + '"/>';
+  if (a.couro) s += '<path d="M28 200 C30 166 56 150 82 150 L96 200Z M172 200 C170 166 144 150 118 150 L104 200Z" fill="#141414"/><path d="M82 150 L96 200 M118 150 L104 200" stroke="#3a3a3a" stroke-width="3"/>' + [[70,166],[64,180],[130,166],[136,180]].map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.6" fill="#d8dde8"/>').join('');
+  else if (a.capuz) s += '<path d="M78 152 C84 170 116 170 122 152" fill="none" stroke="' + a.escura + '" stroke-width="5"/><path d="M90 162 L88 186 M110 162 L112 186" stroke="#d8dde8" stroke-width="3" stroke-linecap="round"/>';
+  else if (f) s += '<path d="M78 152 C86 172 114 172 122 152 C114 156 86 156 78 152Z" fill="' + P + '"/><path d="M78 152 C86 172 114 172 122 152" fill="none" stroke="' + a.escura + '" stroke-width="3"/><circle cx="100" cy="170" r="4" fill="url(#' + u + 'o)"/>';
+  else s += '<path d="M84 150 L100 176 L116 150Z" fill="#fff"/><path d="M84 150 L100 178 L72 200 L60 200 C64 176 72 160 84 150Z" fill="' + a.escura + '"/><path d="M116 150 L100 178 L128 200 L140 200 C136 176 128 160 116 150Z" fill="' + a.escura + '"/>';
+  if (a.brilho) s += '<g fill="#fff" opacity=".85"><circle cx="62" cy="182" r="2"/><circle cx="76" cy="192" r="1.6"/><circle cx="128" cy="186" r="2"/><circle cx="142" cy="178" r="1.6"/><circle cx="112" cy="194" r="1.4"/><circle cx="86" cy="180" r="1.4"/></g>';
+  if (a.corrente) s += '<path d="M78 156 C84 182 116 182 122 156" fill="none" stroke="url(#' + u + 'o)" stroke-width="5" stroke-dasharray="5 2"/><circle cx="100" cy="182" r="8" fill="url(#' + u + 'o)" stroke="#b07a00" stroke-width="2"/><path d="M96 182 h8" stroke="#b07a00" stroke-width="2"/>';
+  // pescoco, orelhas e rosto
+  s += '<path d="M86 124 L86 152 C92 158 108 158 114 152 L114 124Z" fill="' + S + '"/>' +
+       '<ellipse cx="64" cy="98" rx="8" ry="11" fill="' + S + '"/><ellipse cx="136" cy="98" rx="8" ry="11" fill="' + S + '"/>' +
+       '<path d="M66 88 C66 58 82 46 100 46 C118 46 134 58 134 88 C134 116 120 136 100 136 C80 136 66 116 66 88Z" fill="' + P + '"/>';
+  if (a.barba) s += '<path d="M66 96 C68 128 84 140 100 140 C116 140 132 128 134 96 C130 112 122 118 112 114 C106 112 94 112 88 114 C78 118 70 112 66 96Z" fill="' + C + '"/>';
+  // cabelo da frente
+  const cab = {
+    topete: '<path d="M64 90 C58 52 80 32 106 34 C128 34 142 50 136 88 C134 74 128 66 120 62 C108 70 86 70 74 64 C70 70 66 80 64 90Z" fill="' + C + '"/><path d="M82 48 C94 38 114 38 126 50" stroke="' + L + '" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    crespo: '<g fill="' + C + '">' + [[70,70,11],[80,56,12],[95,50,13],[111,50,13],[125,58,12],[132,72,10],[88,62,10],[104,60,10],[118,64,10]].map(c => '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '"/>').join('') + '</g>',
+    espetado: '<path d="M64 90 C60 70 64 58 70 52 L66 34 L82 44 L88 24 L98 40 L110 22 L114 42 L130 30 L128 50 C136 58 138 72 136 90 C130 74 116 66 100 66 C86 66 72 74 64 90Z" fill="' + C + '"/>',
+    longo: '<path d="M64 92 C60 56 80 40 104 40 C126 40 142 56 138 90 C130 70 116 62 96 62 C88 74 76 84 64 92Z" fill="' + C + '"/><path d="M90 48 C104 44 120 50 128 62" stroke="' + L + '" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    afro: '<path d="M66 84 C68 62 84 54 100 54 C116 54 132 62 134 84 C124 72 112 68 100 68 C88 68 76 72 66 84Z" fill="' + C + '"/><rect x="66" y="58" width="68" height="8" rx="4" fill="#ffd23f"/>',
+    franja: '<path d="M64 96 C58 54 82 40 104 40 C128 40 142 56 138 96 C134 80 128 72 122 70 L114 84 L106 70 L96 84 L86 70 L76 84 C72 86 68 90 64 96Z" fill="' + C + '"/><path d="M92 46 C106 42 120 48 128 58" stroke="' + L + '" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    chanel: '<path d="M64 92 C60 54 82 42 102 42 C124 42 142 56 136 92 C132 76 120 62 100 62 C96 70 80 76 64 92Z" fill="' + C + '"/><path d="M86 50 C100 44 118 48 128 60" stroke="' + L + '" stroke-width="5" fill="none" stroke-linecap="round"/>'
+  };
+  s += cab[a.estilo];
+  if (a.chapeu) s += '<path d="M72 50 C70 26 80 18 100 18 C120 18 130 26 128 50Z" fill="#8b5a2b"/><path d="M100 20 C96 30 96 40 100 48" stroke="#6d4420" stroke-width="3" fill="none"/>' +
+                     '<rect x="72" y="40" width="56" height="8" fill="#3a2414"/><path d="M40 52 C50 66 150 66 160 52 C150 44 140 52 100 52 C60 52 50 44 40 52Z" fill="#a06a35" stroke="#6d4420" stroke-width="3"/>';
+  if (a.bone) s += '<path d="M64 74 C62 44 80 34 100 34 C122 34 138 46 136 74 C120 66 80 66 64 74Z" fill="#ffd23f"/><path d="M64 74 C80 66 120 66 136 74 L150 76 C152 82 140 84 130 80 C110 74 86 74 64 78Z" fill="#141414"/><circle cx="100" cy="36" r="4" fill="#141414"/><path d="M100 50 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z" fill="#141414"/>';
+  if (a.tiara) s += '<path d="M70 64 C84 52 116 52 130 64" stroke="url(#' + u + 'o)" stroke-width="5" fill="none" stroke-linecap="round"/>' + [[78,58,6],[100,48,9],[122,58,6]].map(t => '<path transform="translate(' + t[0] + ' ' + t[1] + ') scale(' + (t[2] / 10) + ')" d="M0 -10 L3 -3 L10 -3 L4 2 L6 10 L0 5 L-6 10 L-4 2 L-10 -3 L-3 -3Z" fill="url(#' + u + 'o)" stroke="#d9500b" stroke-width="1.5"/>').join('');
+  // sobrancelhas e olhos felizes (cantando)
+  const sb = f ? 3 : 4.5;
+  s += '<path d="M78 80 Q86 74 94 79 M106 79 Q114 74 122 80" stroke="' + (a.estilo === 'chanel' ? '#a07a3a' : C) + '" stroke-width="' + sb + '" fill="none" stroke-linecap="round"/>';
+  if (a.oculos) s += '<path d="M72 86 H128 V90 C128 100 120 104 112 104 C104 104 102 96 100 92 C98 96 96 104 88 104 C80 104 72 100 72 90Z" fill="#111"/><path d="M78 90 L84 96 M106 90 L112 96" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>';
+  else {
+    s += '<path d="M78 93 Q86 85 94 93 M106 93 Q114 85 122 93" stroke="#2a1a12" stroke-width="3.6" fill="none" stroke-linecap="round"/>';
+    if (f) s += '<path d="M78 92 l-4 -3 M94 92 l3 -4 M106 92 l-3 -4 M122 92 l4 -3" stroke="#2a1a12" stroke-width="2" stroke-linecap="round"/>';
+  }
+  // nariz, bochechas e boca
+  s += '<path d="M100 98 Q96 108 101 110" stroke="' + S + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+       '<ellipse cx="78" cy="109" rx="7" ry="4.5" fill="#ff8fab" opacity=".45"/><ellipse cx="122" cy="109" rx="7" ry="4.5" fill="#ff8fab" opacity=".45"/>' +
+       '<path d="M88 116 Q100 112 112 116 Q110 132 100 132 Q90 132 88 116Z" fill="#7a1f2b"/>' +
+       '<path d="M89 117 Q100 114 111 117 L110 120 Q100 118 90 120Z" fill="#fff"/>' +
+       '<path d="M93 128 Q100 123 107 128 Q104 132 100 132 Q96 132 93 128Z" fill="#ff6b81"/>';
+  if (f) s += '<path d="M88 116 Q100 112 112 116" stroke="#c2185b" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+  if (a.gargantilha) s += '<path d="M86 140 C94 146 106 146 114 140" stroke="#141414" stroke-width="5" fill="none"/><circle cx="100" cy="146" r="3" fill="#d8dde8"/>';
+  if (a.argola) s += '<circle cx="62" cy="114" r="7" fill="none" stroke="url(#' + u + 'o)" stroke-width="3"/><circle cx="138" cy="114" r="7" fill="none" stroke="url(#' + u + 'o)" stroke-width="3"/>';
+  else if (f) s += '<circle cx="62" cy="112" r="4.5" fill="url(#' + u + 'o)"/><circle cx="138" cy="112" r="4.5" fill="url(#' + u + 'o)"/>';
+  // microfone na mao
+  s += '<g transform="translate(8 6) rotate(-28 140 150)"><rect x="134" y="132" width="12" height="46" rx="5" fill="#2b2f3a"/><rect x="132" y="130" width="16" height="8" rx="3" fill="url(#' + u + 'o)"/>' +
+       '<circle cx="140" cy="120" r="14" fill="url(#' + u + 'm)" stroke="#3a3f4c" stroke-width="2"/><path d="M128 116 H152 M127 122 H153 M133 108 V132 M140 106 V134 M147 108 V132" stroke="#8a90a0" stroke-width="1.4"/></g>' +
+       '<ellipse cx="154" cy="174" rx="13" ry="11" fill="' + P + '" stroke="' + S + '" stroke-width="2"/><path d="M144 170 h18 M144 176 h18" stroke="' + S + '" stroke-width="2" stroke-linecap="round"/>';
+  if (coroa) s += '<g transform="translate(-36 4) rotate(-24 100 30) scale(.82)"><path d="M70 44 L66 14 L84 30 L100 8 L116 30 L134 14 L130 44Z" fill="url(#' + u + 'o)" stroke="#d9500b" stroke-width="3" stroke-linejoin="round"/>' +
+       '<rect x="70" y="40" width="60" height="9" rx="3" fill="url(#' + u + 'o)" stroke="#d9500b" stroke-width="3"/>' +
+       '<circle cx="100" cy="30" r="4.5" fill="#e8457a"/><circle cx="83" cy="36" r="3.2" fill="#1f5bff"/><circle cx="117" cy="36" r="3.2" fill="#3ddc84"/>' +
+       '<circle cx="66" cy="14" r="3" fill="#fff3a0"/><circle cx="100" cy="8" r="3.5" fill="#fff3a0"/><circle cx="134" cy="14" r="3" fill="#fff3a0"/></g>';
+  s += '<path d="M30 40 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z M168 60 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" fill="#fff" opacity=".85"/></svg>';
+  return s;
 }
 function fanfarra(){
   const ctx = audioCtx();
@@ -819,7 +936,7 @@ function fanfarra(){
 function mostraFesta(t){
   const f = el('festa');
   f.querySelectorAll('.confete').forEach(x => x.remove());
-  el('festa-avatar').innerHTML = avatarSvg(t.sexo);
+  el('festa-avatar').innerHTML = avatarSvg(Number.isInteger(t.av) ? t.av : (t.sexo === 'f' ? 3 : 0), true);
   el('festa-nome').textContent = 'Parabéns, ' + t.nome + '!';
   f.querySelector('.estrela').textContent = (t.sexo === 'f' ? 'Você é uma estrela! Campeã da noite' : 'Você é uma estrela! Campeão da noite');
   el('festa-media').textContent = 'Média ' + fmtNum1(t.media) + ' em ' + t.qtd + (t.qtd === 1 ? ' música' : ' músicas') + ' · ' + fmtData(t.data);
@@ -853,7 +970,7 @@ function desenhaCampeoes(){
   for (const c of CAMPEOES){
     const tr = document.createElement('tr');
     const cel = (txt, cls) => { const td = document.createElement('td'); td.textContent = txt; if (cls) td.className = cls; tr.appendChild(td); };
-    cel(fmtData(c.data), 'data'); cel('🏆 ' + c.nome); cel(fmtNum1(c.media), 'num'); cel(c.qtd, 'num');
+    cel(fmtData(c.data), 'data'); const tdn = document.createElement('td'); tdn.appendChild(comAv(Number.isInteger(c.av) ? c.av : (c.sexo === 'f' ? 3 : 0), '🏆 ' + c.nome)); tr.appendChild(tdn); cel(fmtNum1(c.media), 'num'); cel(c.qtd, 'num');
     tb.appendChild(tr);
   }
   el('campeoes-vazio').hidden = CAMPEOES.length > 0;
@@ -896,7 +1013,7 @@ function desenhaEscolha(){
     b.type = 'button';
     if (sel.includes(c.id)) b.className = 'sel';
     const n = document.createElement('b'); n.textContent = i + 1;
-    b.append(n, document.createTextNode(c.nome));
+    b.append(n, miniAv(c.av), document.createTextNode(c.nome));
     b.addEventListener('click', () => {
       const campo = el('escolha-input');
       campo.value = alternaNumero(campo.value, i + 1);
@@ -1408,6 +1525,7 @@ function rota(){
 }
 window.addEventListener('hashchange', rota);
 
+desenhaAvs();
 desenhaArtistas('');
 desenhaLista('');
 rota();
