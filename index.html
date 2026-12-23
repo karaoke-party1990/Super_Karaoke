@@ -313,7 +313,8 @@ tr.faixa:focus-visible{outline:none}
 .escolha-lista button{display:flex;align-items:center;gap:8px}
 .escolha-lista button b{color:var(--orange-deep)}
 .escolha-lista button.sel{background:var(--yellow);border-color:var(--orange)}
-.escolha-box .proxima-aviso{text-align:center}
+.escolha-box .proxima-aviso{text-align:center;color:var(--ink);font-size:1rem}
+.escolha-box .proxima-aviso b{color:var(--orange-deep)}
 .resultados-fila li.cantor{cursor:pointer}
 .resultados-fila li.cantor.sel{background:var(--orange)}
 .resultados-fila li.cab{background:rgba(255,210,63,.9);color:var(--ink);font-weight:900}
@@ -583,7 +584,7 @@ td.data{white-space:nowrap}
     <p id="escolha-musica" class="proxima-titulo"></p>
     <input id="escolha-input" class="search" type="text" inputmode="numeric" placeholder="Nº do cantor (ex: 1 ou 1 2) e Enter" autocomplete="off" aria-label="Número do cantor">
     <ul id="escolha-lista" class="escolha-lista"></ul>
-    <p class="proxima-aviso">Enter sem número toca sem cantor e sem score.</p>
+    <p id="escolha-aviso" class="proxima-aviso"></p>
     <div class="acoes">
       <button class="btn" id="escolha-ok" type="button">Cantar</button>
       <button class="btn alt" id="escolha-cancelar" type="button">Cancelar</button>
@@ -1164,13 +1165,29 @@ el('apagar-todos').addEventListener('click', e => confirmaDuplo(e.currentTarget,
 }));
 
 /* Escolha de quem canta antes de tocar (pela lista ou pelo artista) */
-let ESCOLHA = null;   // {arquivo, titulo}
+/* Junta quem ja foi escolhido com os numeros digitados (ate 2 cantores por musica) */
+function juntaSel(sel, texto){
+  const r = leCantores(texto);
+  if (r.erro) return r;
+  const ids = sel.slice();
+  for (const id of r.ids) if (!ids.includes(id)) ids.push(id);
+  if (ids.length > MAX_CANTORES) return { erro: 'No máximo ' + MAX_CANTORES + ' cantores por música.' };
+  return { ids };
+}
+function alternaSel(sel, id){
+  const k = sel.indexOf(id);
+  if (k >= 0){ sel.splice(k, 1); return true; }
+  if (sel.length >= MAX_CANTORES){ toast('No máximo ' + MAX_CANTORES + ' cantores por música.'); return false; }
+  sel.push(id); return true;
+}
+
+let ESCOLHA = null;   // {arquivo, titulo, sel: ids ja escolhidos}
 function pedeCantores(arquivo, titulo){
   if (CANTORES.length === 0) return tocar(arquivo, titulo, false, []);
   audioCtx();
   if (ARQUIVOS.size === 0){ toast('Carregue as músicas do pendrive primeiro.'); return false; }
   if (!ARQUIVOS.has(arquivo)){ toast('Esta música não está no pendrive.'); return false; }
-  ESCOLHA = { arquivo, titulo };
+  ESCOLHA = { arquivo, titulo, sel: [] };
   el('escolha-musica').textContent = titulo;
   el('escolha-input').value = '';
   desenhaEscolha();
@@ -1180,40 +1197,72 @@ function pedeCantores(arquivo, titulo){
   return true;
 }
 function desenhaEscolha(){
+  if (!ESCOLHA) return;
   const ul = el('escolha-lista');
   ul.textContent = '';
-  const sel = leCantores(el('escolha-input').value).ids || [];
+  const r = juntaSel(ESCOLHA.sel, el('escolha-input').value);
+  const marcados = r.ids || ESCOLHA.sel;
   CANTORES.forEach((c, i) => {
     const li = document.createElement('li');
     const b = document.createElement('button');
     b.type = 'button';
-    if (sel.includes(c.id)) b.className = 'sel';
+    if (marcados.includes(c.id)) b.className = 'sel';
     const n = document.createElement('b'); n.textContent = i + 1;
     b.append(n, miniAv(c.av), document.createTextNode(c.nome));
     b.addEventListener('click', () => {
-      const campo = el('escolha-input');
-      campo.value = alternaNumero(campo.value, i + 1);
-      desenhaEscolha(); campo.focus();
+      alternaSel(ESCOLHA.sel, c.id);
+      desenhaEscolha(); el('escolha-input').focus();
     });
     li.appendChild(b); ul.appendChild(li);
   });
+  // aviso do que fazer agora
+  const av = el('escolha-aviso');
+  av.textContent = '';
+  const campo = el('escolha-input');
+  if (ESCOLHA.sel.length === 0){
+    el('escolha-rotulo').textContent = 'Quem vai cantar?';
+    campo.placeholder = 'Nº do cantor e Enter';
+    av.append('Digite o nº e aperte Enter. Para dupla, depois digite o nº do 2º cantor. ', Object.assign(document.createElement('br')), 'Enter sem número toca sem cantor e sem score.');
+  } else {
+    el('escolha-rotulo').textContent = 'Cantando: ' + nomesDe(ESCOLHA.sel);
+    campo.placeholder = ESCOLHA.sel.length < MAX_CANTORES ? 'Nº do 2º cantor, ou só Enter' : 'Enter para cantar';
+    const b1 = document.createElement('b');
+    b1.textContent = ESCOLHA.sel.length < MAX_CANTORES ? 'Mais alguém? ' : 'Dupla completa! ';
+    av.append(b1, ESCOLHA.sel.length < MAX_CANTORES ? 'Digite o nº do 2º cantor e Enter, ou aperte Enter para cantar sozinho.' : 'Aperte Enter ou Cantar.');
+  }
 }
 function fechaEscolha(){
   ESCOLHA = null;
   el('escolha').hidden = true;
   if (el('player').hidden) document.body.style.overflow = '';
 }
-function confirmaEscolha(){
-  if (!ESCOLHA) return;
-  const r = leCantores(el('escolha-input').value);
-  if (r.erro){ toast(r.erro); return; }
+function iniciaEscolha(ids){
   const e = ESCOLHA;
   fechaEscolha();
-  tocar(e.arquivo, e.titulo, false, r.ids);
+  tocar(e.arquivo, e.titulo, false, ids);
+}
+/* Enter: numero digitado entra na selecao; com 2 cantores (ou Enter vazio) a musica comeca */
+function enterEscolha(){
+  if (!ESCOLHA) return;
+  const campo = el('escolha-input');
+  if (!campo.value.trim()){ iniciaEscolha(ESCOLHA.sel); return; }
+  const r = juntaSel(ESCOLHA.sel, campo.value);
+  if (r.erro){ toast(r.erro); return; }
+  ESCOLHA.sel = r.ids;
+  campo.value = '';
+  if (ESCOLHA.sel.length >= MAX_CANTORES){ iniciaEscolha(ESCOLHA.sel); return; }
+  desenhaEscolha();
+  campo.focus();
+}
+function confirmaEscolha(){
+  if (!ESCOLHA) return;
+  const r = juntaSel(ESCOLHA.sel, el('escolha-input').value);
+  if (r.erro){ toast(r.erro); return; }
+  iniciaEscolha(r.ids);
 }
 el('escolha-input').addEventListener('input', desenhaEscolha);
 el('escolha-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter'){ e.preventDefault(); confirmaEscolha(); }
+  if (e.key === 'Enter'){ e.preventDefault(); enterEscolha(); }
   else if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); fechaEscolha(); }
 });
 el('escolha-ok').addEventListener('click', confirmaEscolha);
@@ -1403,10 +1452,10 @@ function agendaFila(semEspera){
   clearTimeout(TIMER_FILA); TIMER_FILA = null;
   // musica digitada no campo da fila sem responder "quem canta": entra na fila assim mesmo
   if (PENDENTE){
-    const r = leCantores(el('busca-fila').value);
+    const r = juntaSel(PENDENTE.sel, el('busca-fila').value);
     const p = PENDENTE;
     cancelaPendente();
-    addFila(p.arquivo, p.titulo, r.ids || []);
+    addFila(p.arquivo, p.titulo, r.ids || p.sel);
   }
   box.hidden = false;
   if (FILA.length === 0){
@@ -1468,15 +1517,15 @@ function addFila(arquivo, titulo, cantores){
 
 /* Fila com cantores: depois do codigo, o mesmo campo pergunta o numero de quem canta */
 const PH_FILA = '+ Fila: digite o código';
-let PENDENTE = null;   // {arquivo, titulo} esperando o numero do cantor
+let PENDENTE = null;   // {arquivo, titulo, sel} esperando o numero do cantor
 function iniciaFila(arquivo, titulo){
   const erro = erroFila(arquivo);
   if (erro){ toast(erro); return; }
   if (CANTORES.length === 0){ addFila(arquivo, titulo, []); return; }
-  PENDENTE = { arquivo, titulo };
+  PENDENTE = { arquivo, titulo, sel: [] };
   const campo = el('busca-fila');
   campo.value = '';
-  campo.placeholder = 'Quem canta? Nº e Enter (ex: 1 ou 1 2)';
+  campo.placeholder = 'Quem canta? Nº e Enter';
   campo.classList.add('pendente');
   mostraCantoresFila();
   toast('Quem canta ' + titulo + '? Digite o nº e aperte Enter.', 5000);
@@ -1490,32 +1539,43 @@ function cancelaPendente(){
   campo.value = '';
   el('fila-resultados').textContent = '';
 }
-function confirmaPendente(){
-  const r = leCantores(el('busca-fila').value);
-  if (r.erro){ toast(r.erro); return; }
+function fechaPendente(ids){
   const p = PENDENTE;
   cancelaPendente();
-  addFila(p.arquivo, p.titulo, r.ids);
+  addFila(p.arquivo, p.titulo, ids);
   el('busca-fila').focus();
+}
+/* Enter no "quem canta": o numero entra na selecao; com 2 cantores (ou Enter vazio) vai para a fila */
+function confirmaPendente(){
+  const campo = el('busca-fila');
+  if (!campo.value.trim()){ fechaPendente(PENDENTE.sel); return; }
+  const r = juntaSel(PENDENTE.sel, campo.value);
+  if (r.erro){ toast(r.erro); return; }
+  PENDENTE.sel = r.ids;
+  campo.value = '';
+  if (PENDENTE.sel.length >= MAX_CANTORES){ fechaPendente(PENDENTE.sel); return; }
+  campo.placeholder = 'Nº do 2º cantor, ou só Enter';
+  toast(nomesDe(PENDENTE.sel) + ' vai cantar. Mais alguém? Digite o nº e Enter, ou só Enter para cantar sozinho.', 5000);
+  mostraCantoresFila();
+  campo.focus();
 }
 function mostraCantoresFila(){
   const ul = el('fila-resultados');
   ul.textContent = '';
   if (!PENDENTE) return;
-  const sel = leCantores(el('busca-fila').value).ids || [];
+  const sel = juntaSel(PENDENTE.sel, el('busca-fila').value).ids || PENDENTE.sel;
   const cab = document.createElement('li');
   cab.className = 'cab';
-  cab.textContent = PENDENTE.titulo;
+  cab.textContent = PENDENTE.titulo + (PENDENTE.sel.length ? ' · ' + nomesDe(PENDENTE.sel) + (PENDENTE.sel.length < MAX_CANTORES ? ' (Enter = sozinho)' : '') : '');
   ul.appendChild(cab);
   CANTORES.forEach((c, i) => {
     const li = document.createElement('li');
     li.className = 'cantor' + (sel.includes(c.id) ? ' sel' : '');
     li.textContent = (i + 1) + ' · ' + c.nome;
     li.addEventListener('click', () => {
-      const campo = el('busca-fila');
-      campo.value = alternaNumero(campo.value, i + 1);
+      alternaSel(PENDENTE.sel, c.id);
       mostraCantoresFila();
-      campo.focus();
+      el('busca-fila').focus();
     });
     ul.appendChild(li);
   });
