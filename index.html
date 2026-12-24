@@ -295,6 +295,8 @@ tr.faixa:focus-visible{outline:none}
 @media (max-width:620px){
   .rank th,.rank td{padding-left:7px;padding-right:7px}
   .rank-home-tab .rank{font-size:1rem}
+  .rank th{font-size:.82rem}
+  .rank .falta{display:table;margin:4px 0 0}
   .rank-home-tab .av{width:32px;height:32px}
   .home{grid-template-columns:1fr}
   .home-dir{flex-direction:column}
@@ -308,6 +310,11 @@ tr.faixa:focus-visible{outline:none}
 .rank td{overflow-wrap:normal;word-break:normal}
 .rank .com-av{white-space:nowrap}
 .empate{background:#fff3cd;border:2px solid var(--orange);color:var(--ink);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-weight:900;text-align:center;text-wrap:balance}
+.regra{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#eef3ff;color:var(--bg);font-weight:800;font-size:.92rem;text-align:center;text-wrap:balance}
+.rank tr.sep-fora td{background:#e9edf6 !important;color:var(--muted);font-weight:900;font-size:.85rem;text-transform:uppercase;letter-spacing:.5px;padding-block:6px}
+.rank tr.fora td{color:#7a84a0}
+.rank tr.fora .av{filter:grayscale(.7);opacity:.75}
+.rank .falta{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#fff3cd;color:#8a4b00;font-size:.78rem;font-weight:900;white-space:nowrap}
 .rank tr.eu td{background:var(--yellow)!important;font-weight:900}
 #bloco-score{text-align:left}
 #bloco-score .rotulo{text-align:center;margin-bottom:10px}
@@ -763,9 +770,18 @@ function tituloDoArquivo(arquivo, reserva){
   const t = String(arquivo || '').replace(/\.mp4$/i, '').replace(/^\d+\s*-\s*/, '').trim();
   return t || reserva || '';
 }
+/* Regra da disputa: so concorre ao titulo quem cantou pelo menos a metade
+   das musicas de quem mais cantou (30 musicas -> minimo de 15). */
+function maisCantou(){ return CANTORES.reduce((m, c) => c.qtd > m.qtd ? c : m, { qtd: 0, nome: '' }); }
+function minimoMusicas(){ return Math.ceil(maisCantou().qtd / 2); }
+const ordemMedia = (a, b) => chaveMedia(b) - chaveMedia(a) || b.qtd - a.qtd || a.nome.localeCompare(b.nome, 'pt-BR');
 function ranking(){
-  return CANTORES.filter(c => c.qtd > 0)
-    .sort((a, b) => chaveMedia(b) - chaveMedia(a) || b.qtd - a.qtd || a.nome.localeCompare(b.nome, 'pt-BR'));
+  const min = minimoMusicas();
+  return CANTORES.filter(c => c.qtd > 0 && c.qtd >= min).sort(ordemMedia);
+}
+function foraDaDisputa(){
+  const min = minimoMusicas();
+  return CANTORES.filter(c => c.qtd > 0 && c.qtd < min).sort(ordemMedia);
 }
 const chaveMedia = c => Math.round(media(c) * 1000);
 /* Empate no 1o lugar: lista de quem divide a maior media (vazia se nao houver empate) */
@@ -781,7 +797,8 @@ function textoEmpate(e){
 function tabelaRanking(box, destaque){
   box.textContent = '';
   const lista = ranking();
-  if (!lista.length){
+  const fora = foraDaDisputa();
+  if (!lista.length && !fora.length){
     const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Ninguém pontuou ainda.';
     box.appendChild(p); return;
   }
@@ -789,6 +806,13 @@ function tabelaRanking(box, destaque){
   if (emp.length){
     const av = document.createElement('p'); av.className = 'empate'; av.textContent = '⚔️ ' + textoEmpate(emp);
     box.appendChild(av);
+  }
+  const min = minimoMusicas();
+  if (min > 1){
+    const top = maisCantou();
+    const rg = document.createElement('p'); rg.className = 'regra';
+    rg.textContent = 'Para disputar o título: mínimo de ' + min + ' músicas (metade das ' + top.qtd + ' de ' + top.nome + ', quem mais cantou).';
+    box.appendChild(rg);
   }
   const wrap = document.createElement('div'); wrap.className = 'table-wrap';
   const t = document.createElement('table'); t.className = 'rank';
@@ -803,6 +827,23 @@ function tabelaRanking(box, destaque){
     cel(pos + 'º', 'pos'); cel('').appendChild(comAv(c.av, c.nome)); cel(fmtMedia(c), 'num'); cel(c.qtd, 'num');
     tb.appendChild(tr);
   });
+  if (fora.length){
+    const sep = document.createElement('tr'); sep.className = 'sep-fora';
+    const td = document.createElement('td'); td.colSpan = 4; td.textContent = 'Fora da disputa (cantaram menos de ' + min + ' músicas)';
+    sep.appendChild(td); tb.appendChild(sep);
+    fora.forEach(c => {
+      const tr = document.createElement('tr');
+      tr.className = 'fora' + (destaque && destaque.includes(c.id) ? ' eu' : '');
+      const cel = (txt, cls) => { const td = document.createElement('td'); td.textContent = txt; if (cls) td.className = cls; tr.appendChild(td); return td; };
+      cel('–', 'pos');
+      const tn = cel(''); tn.appendChild(comAv(c.av, c.nome));
+      const falta = min - c.qtd;
+      const f = document.createElement('span'); f.className = 'falta'; f.textContent = falta === 1 ? 'falta 1 música' : 'faltam ' + falta + ' músicas';
+      tn.appendChild(f);
+      cel(fmtMedia(c), 'num'); cel(c.qtd, 'num');
+      tb.appendChild(tr);
+    });
+  }
   t.appendChild(tb); wrap.appendChild(t); box.appendChild(wrap);
 }
 function desenhaCampeaoHome(){
