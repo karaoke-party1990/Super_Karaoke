@@ -240,6 +240,13 @@ tr.faixa:focus-visible{outline:none}
 .home .stat{flex:1;min-width:0;padding:8px 10px}
 .home .stat b{font-size:1.6rem}
 .home .config{margin:0;flex:none}
+.campeao-btn{display:inline-flex;align-items:center;gap:10px;background:none;border:0;padding:6px 10px;margin:-6px -10px;border-radius:10px;font:inherit;font-weight:800;color:var(--ink);cursor:pointer;text-align:left}
+.campeao-btn:hover,.campeao-btn:focus-visible{background:#fff3cd}
+.campeao-btn .seta{color:var(--orange-deep);font-size:1.1rem}
+.rank tr.detalhe > td{background:#f6f8ff !important;padding:14px 16px}
+.musicas-campeao .rank.mini{font-size:.95rem;background:#fff;border-radius:10px;overflow:hidden}
+.musicas-campeao .rank.mini td.nota{font-weight:900;color:var(--bg)}
+.musicas-campeao .conta{margin:10px 2px 0;font-weight:900;color:var(--bg);overflow-wrap:anywhere}
 .campeao-home{flex:1;min-height:0;background:rgba(255,255,255,.12);border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#fff;border:2px solid rgba(255,210,63,.5)}
 .campeao-home:hover,.campeao-home:focus-visible{background:rgba(255,255,255,.18)}
 .campeao-home .rotulo-c{font-family:var(--display);color:var(--yellow);font-size:1.05rem;letter-spacing:.5px}
@@ -705,7 +712,7 @@ const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(
 function carregaCantores(){
   try{
     const c = JSON.parse(localStorage.getItem('karaoke_cantores') || '[]');
-    if (Array.isArray(c)) CANTORES = c.filter(x => x && x.nome).map(x => ({ id: String(x.id || novoId()), nome: String(x.nome), av: (Number.isInteger(x.av) && x.av >= 0 && x.av < 24) ? x.av : (x.sexo === 'f' ? 3 : 0), soma: Number(x.soma) || 0, qtd: Number(x.qtd) || 0 }));
+    if (Array.isArray(c)) CANTORES = c.filter(x => x && x.nome).map(x => ({ id: String(x.id || novoId()), nome: String(x.nome), av: (Number.isInteger(x.av) && x.av >= 0 && x.av < 24) ? x.av : (x.sexo === 'f' ? 3 : 0), soma: Number(x.soma) || 0, qtd: Number(x.qtd) || 0, hist: Array.isArray(x.hist) ? x.hist.filter(h => h && h.t) : [] }));
   }catch(e){}
 }
 function salvaCantores(){ try{ localStorage.setItem('karaoke_cantores', JSON.stringify(CANTORES)); }catch(e){} }
@@ -738,9 +745,23 @@ function alternaNumero(texto, n){
   if (i >= 0) nums.splice(i, 1); else nums.push(n);
   return nums.join(' ');
 }
-function registraNota(ids, nota){
-  for (const id of ids){ const c = cantorPorId(id); if (c){ c.soma += nota; c.qtd++; } }
+/* Cada musica cantada fica guardada (titulo, nota, data e parceiro de dupla) */
+function registraNota(ids, nota, titulo){
+  const quando = new Date().toISOString();
+  for (const id of ids){
+    const c = cantorPorId(id);
+    if (!c) continue;
+    c.soma += nota; c.qtd++;
+    if (!Array.isArray(c.hist)) c.hist = [];
+    const com = ids.filter(o => o !== id).map(cantorPorId).filter(Boolean).map(o => o.nome).join(' e ');
+    c.hist.push({ t: titulo || 'Música', n: nota, d: quando, com });
+  }
   salvaCantores();
+}
+let TOCANDO_TITULO = '';
+function tituloDoArquivo(arquivo, reserva){
+  const t = String(arquivo || '').replace(/\.mp4$/i, '').replace(/^\d+\s*-\s*/, '').trim();
+  return t || reserva || '';
 }
 function ranking(){
   return CANTORES.filter(c => c.qtd > 0)
@@ -879,7 +900,7 @@ el('form-cantor').addEventListener('submit', e => {
   if (m){ nome = m[1].trim(); const sx = m[2].toLowerCase(); if (AVATARES[av].sexo !== sx) av = sx === 'f' ? 3 : 0; }
   if (!nome) return;
   if (CANTORES.some(c => norm(c.nome) === norm(nome))){ toast(nome + ' já está cadastrado.'); return; }
-  CANTORES.push({ id: novoId(), nome, av, soma: 0, qtd: 0 });
+  CANTORES.push({ id: novoId(), nome, av, soma: 0, qtd: 0, hist: [] });
   salvaCantores(); desenhaCantores();
   toast(nome + ' (' + AVATARES[av].nome + ') é o nº ' + CANTORES.length);
   campo.value = ''; campo.focus();
@@ -902,10 +923,10 @@ function finalizarLista(){
   const emp = empateTopo();
   if (emp.length){ toast(textoEmpate(emp), 6000); return; }
   const c = lista[0];
-  const titulo = { nome: c.nome, av: c.av, sexo: sexoDe(c), media: Math.round(media(c) * 10) / 10, qtd: c.qtd, data: new Date().toISOString() };
+  const titulo = { nome: c.nome, av: c.av, sexo: sexoDe(c), media: Math.round(media(c) * 10) / 10, qtd: c.qtd, soma: c.soma, musicas: (c.hist || []).slice(), data: new Date().toISOString() };
   CAMPEOES.unshift(titulo);
   salvaCampeoes();
-  CANTORES.forEach(x => { x.soma = 0; x.qtd = 0; });
+  CANTORES.forEach(x => { x.soma = 0; x.qtd = 0; x.hist = []; });
   salvaCantores();
   desenhaCantores(); desenhaRankHome(); desenhaCampeoes();
   mostraFesta(titulo);
@@ -1141,23 +1162,64 @@ function fechaFesta(){
 el('festa-fechar').addEventListener('click', fechaFesta);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el('festa').hidden){ e.stopPropagation(); fechaFesta(); } }, true);
 
+let CAMPEAO_ABERTO = -1;
 function desenhaCampeoes(){
   const tb = el('campeoes-corpo');
   tb.textContent = '';
-  for (const c of CAMPEOES){
+  CAMPEOES.forEach((c, k) => {
     const tr = document.createElement('tr');
-    const cel = (txt, cls) => { const td = document.createElement('td'); td.textContent = txt; if (cls) td.className = cls; tr.appendChild(td); };
-    cel(fmtData(c.data), 'data'); const tdn = document.createElement('td'); tdn.appendChild(comAv(Number.isInteger(c.av) ? c.av : (c.sexo === 'f' ? 3 : 0), '🏆 ' + c.nome)); tr.appendChild(tdn); cel(fmtNum1(c.media), 'num'); cel(c.qtd, 'num');
+    const cel = (txt, cls) => { const td = document.createElement('td'); td.textContent = txt; if (cls) td.className = cls; tr.appendChild(td); return td; };
+    cel(fmtData(c.data), 'data');
+    const tdn = document.createElement('td');
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'campeao-btn';
+    b.setAttribute('aria-expanded', String(CAMPEAO_ABERTO === k));
+    b.title = 'Ver as músicas que ' + c.nome + ' cantou';
+    const seta = document.createElement('span'); seta.className = 'seta'; seta.textContent = CAMPEAO_ABERTO === k ? '▾' : '▸';
+    b.append(comAv(Number.isInteger(c.av) ? c.av : (c.sexo === 'f' ? 3 : 0), '🏆 ' + c.nome), seta);
+    b.addEventListener('click', () => { CAMPEAO_ABERTO = CAMPEAO_ABERTO === k ? -1 : k; desenhaCampeoes(); });
+    tdn.appendChild(b); tr.appendChild(tdn);
+    cel(fmtNum1(c.media), 'num'); cel(c.qtd, 'num');
     tb.appendChild(tr);
-  }
+    if (CAMPEAO_ABERTO === k) tb.appendChild(linhaMusicas(c));
+  });
   el('campeoes-vazio').hidden = CAMPEOES.length > 0;
+}
+/* Linha aberta embaixo do campeao: cada musica, a nota e a conta da media */
+function linhaMusicas(c){
+  const tr = document.createElement('tr'); tr.className = 'detalhe';
+  const td = document.createElement('td'); td.colSpan = 4;
+  const box = document.createElement('div'); box.className = 'musicas-campeao';
+  const lista = Array.isArray(c.musicas) ? c.musicas : [];
+  if (!lista.length){
+    const p = document.createElement('p'); p.className = 'empty';
+    p.textContent = 'As músicas deste título não foram guardadas: ele foi conquistado antes desta função existir. A partir de agora, cada campeão terá a lista completa.';
+    box.appendChild(p);
+  } else {
+    const t = document.createElement('table'); t.className = 'rank mini';
+    t.innerHTML = '<thead><tr><th>#</th><th>Música</th><th>Cantou com</th><th class="num">Nota</th></tr></thead>';
+    const tb = document.createElement('tbody');
+    lista.forEach((m, i) => {
+      const r = document.createElement('tr');
+      const cel = (txt, cls) => { const d = document.createElement('td'); d.textContent = txt; if (cls) d.className = cls; r.appendChild(d); };
+      cel(i + 1 + '', 'pos'); cel(m.t); cel(m.com || 'sozinho'); cel(m.n, 'num nota');
+      tb.appendChild(r);
+    });
+    t.appendChild(tb); box.appendChild(t);
+    const soma = lista.reduce((a, m) => a + (Number(m.n) || 0), 0);
+    const conta = document.createElement('p'); conta.className = 'conta';
+    conta.textContent = 'Média: ' + lista.map(m => m.n).join(' + ') + ' = ' + soma + ' ÷ ' + lista.length + ' músicas = ' + fmtNum1(soma / lista.length);
+    box.appendChild(conta);
+  }
+  td.appendChild(box); tr.appendChild(td);
+  return tr;
 }
 el('apagar-campeoes').addEventListener('click', e => confirmaDuplo(e.currentTarget, () => {
   CAMPEOES = []; salvaCampeoes(); desenhaCampeoes(); toast('Histórico apagado.');
 }));
 carregaCampeoes();
 el('zerar-notas').addEventListener('click', e => confirmaDuplo(e.currentTarget, () => {
-  CANTORES.forEach(c => { c.soma = 0; c.qtd = 0; });
+  CANTORES.forEach(c => { c.soma = 0; c.qtd = 0; c.hist = []; });
   salvaCantores(); desenhaCantores(); toast('Notas zeradas.');
 }));
 el('apagar-todos').addEventListener('click', e => confirmaDuplo(e.currentTarget, () => {
@@ -1277,6 +1339,7 @@ function limpaTimers(){
 
 function tocar(arquivo, titulo, daFila, cantores){
   FILA_EM_USO = !!daFila;
+  TOCANDO_TITULO = tituloDoArquivo(arquivo, titulo);
   CANTANDO = Array.isArray(cantores) ? cantores.slice() : [];
   audioCtx();   // clique do usuario: libera o som para o rufo
   if (ARQUIVOS.size === 0){ toast('Carregue as músicas do pendrive primeiro.'); return false; }
@@ -1423,7 +1486,7 @@ function mostraSorteio(){
       msg.textContent = mensagem(alvo);
       if (quem.length){
         // a mesma nota vale para cada um que cantou; depois mostra o score por 5 segundos
-        registraNota(quem, alvo);
+        registraNota(quem, alvo, TOCANDO_TITULO);
         TIMER_NUM = setTimeout(() => { TIMER_NUM = null; mostraScore(quem); }, SEGUNDOS_NOTA * 1000);
       } else {
         agendaFila();
